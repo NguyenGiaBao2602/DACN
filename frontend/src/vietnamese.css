@@ -1,0 +1,1060 @@
+/* Khoảng cách và kiểu chữ dành cho nội dung tiếng Việt có dấu. */
+:root {
+  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+}
+h1,
+h2 {
+  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  letter-spacing: -0.8px;
+  line-height: 1.35;
+}
+.brand small {
+  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+}
+.hero h1 {
+  font-size: clamp(43px, 4.5vw, 64px);
+  letter-spacing: -1.8px;
+  line-height: 1.2;
+}
+.hero-copy > p {
+  max-width: 475px;
+  line-height: 1.9;
+}
+.hero-copy > .badge {
+  letter-spacing: 0.8px;
+  font-size: 9px;
+}
+.hero-trust {
+  gap: 18px;
+  font-size: 10px;
+  flex-wrap: wrap;
+}
+.hero-actions {
+  flex-wrap: wrap;
+}
+.landing-nav > div {
+  gap: 26px;
+  font-size: 12px;
+}
+.landing-nav .btn {
+  white-space: normal;
+  text-align: center;
+}
+.landing-section > h2 {
+  max-width: 900px;
+  line-height: 1.4;
+}
+.landing-section > p,
+.feature-grid p,
+.step-card p {
+  font-size: 12px;
+  line-height: 1.9;
+}
+.step-card h3,
+.feature-grid h3 {
+  line-height: 1.65;
+}
+.brand small {
+  font-size: 6px;
+  letter-spacing: 0.85px;
+}
+.sidebar {
+  width: 260px;
+  padding-inline: 14px;
+}
+.app-main {
+  margin-left: 260px;
+}
+.nav-item {
+  min-height: 41px;
+  height: auto;
+  padding: 10px 12px;
+  font-size: 11.5px;
+  gap: 10px;
+}
+.nav-item > span:first-of-type {
+  min-width: 0;
+  line-height: 1.55;
+}
+.nav-pill {
+  font-size: 7px;
+  flex-shrink: 0;
+  padding: 4px 5px;
+  letter-spacing: 0.3px;
+}
+.nav-group {
+  margin-bottom: 18px;
+}
+.nav-group > small {
+  font-size: 8px;
+  letter-spacing: 0.9px;
+}
+.workspace-select {
+  font-size: 10px;
+  margin-bottom: 22px;
+}
+.workspace-select small {
+  font-size: 9px;
+  line-height: 1.6;
+}
+.local-shield {
+  font-size: 10px;
+  line-height: 1.6;
+}
+.local-shield small {
+  font-size: 8px;
+  line-height: 1.6;
+}
+.page-title {
+  align-items: flex-start;
+}
+.page-title h1 {
+  line-height: 1.4;
+  font-size: 28px;
+}
+.page-title p {
+  font-size: 12px;
+  max-width: 750px;
+  line-height: 1.9;
+}
+.page-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: 45%;
+  flex-shrink: 1;
+}
+.page-actions .btn {
+  white-space: normal;
+  text-align: center;
+  line-height: 1.5;
+}
+.eyebrow,
+.section-label {
+  letter-spacing: 1.05px;
+  line-height: 1.9;
+}
+.overview-banner h2 {
+  line-height: 1.45;
+  font-size: 28px;
+  max-width: 490px;
+}
+.overview-banner p {
+  max-width: 470px;
+  line-height: 1.8;
+}
+.overview-banner .badge {
+  font-size: 8px;
+  line-height: 1.4;
+  white-space: normal;
+}
+.metric-card > div {
+  font-size: 11px;
+  line-height: 1.7;
+  align-items: flex-start;
+}
+.metric-card > small {
+  font-size: 9px;
+  line-height: 1.7;
+  min-height: 30px;
+  align-items: flex-start;
+}
+.metric-dot {
+  margin-top: 5px;
+}
+.panel-head {
+  align-items: flex-start;
+}
+.panel-head h3 {
+  line-height: 1.65;
+  font-size: 14px;
+}
+.panel-head p {
+  line-height: 1.8;
+  font-size: 11px;
+}
+.activity-item strong {
+  font-size: 11px;
+  line-height: 1.65;
+}
+.activity-item small {
+  font-size: 9px;
+  line-height: 1.7;
+}
+.type-legend {
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+.type-legend > div {
+  font-size: 10px;
+  line-height: 1.6;
+}
+.file-table th {
+  font-size: 9px;
+  letter-spacing: 0.35px;
+  line-height: 1.7;
+}
+.file-table td {
+  font-size: 11px;
+  line-height: 1.7;
+}
+.file-table .badge {
+  font-size: 9px;
+}
+.badge {
+  line-height: 1.3;
+  font-size: 10px;
+}
+.table-toolbar > select {
+  min-width: 135px;
+  max-width: 100%;
+  font-size: 11px;
+}
+.compact-table th {
+  font-size: 8px;
+}
+.compact-table .file-name > div {
+  max-width: 230px;
+}
+.security-note p {
+  font-size: 12px;
+  line-height: 1.9;
+}
+.btn {
+  font-size: 12px;
+  line-height: 1.6;
+}
+.btn-small {
+  font-size: 10px;
+}
+.fingerprint-heading > span {
+  font-size: 9px;
+}
+.fingerprint-box p {
+  font-size: 11px;
+  line-height: 1.9;
+}
+.fingerprint-box .checkbox-label {
+  font-size: 11px;
+  line-height: 1.8;
+}
+.fingerprint-value {
+  letter-spacing: 0.2px;
+}
+.pipeline-step strong {
+  font-size: 12px;
+  line-height: 1.6;
+}
+.pipeline-step small {
+  font-size: 9px;
+  line-height: 1.8;
+}
+.upload-protocol {
+  grid-template-columns: 1fr 1.05fr;
+  gap: 16px 9px;
+}
+.upload-protocol span {
+  font-size: 8px;
+  line-height: 1.8;
+  letter-spacing: 0.45px;
+}
+.upload-help {
+  font-size: 10px;
+  line-height: 1.9;
+}
+.selected-file .badge {
+  white-space: normal;
+  max-width: 120px;
+  text-align: center;
+}
+.key-card-head {
+  flex-wrap: wrap;
+}
+.key-card-head h3 {
+  line-height: 1.7;
+}
+.key-card-head > .badge {
+  white-space: normal;
+}
+.key-summary h2 {
+  line-height: 1.6;
+}
+.key-guidance p,
+.privacy-card p {
+  font-size: 11px;
+  line-height: 1.9;
+}
+.key-card-actions > span {
+  font-size: 10px;
+  line-height: 1.8;
+}
+.key-card-actions .btn {
+  white-space: normal;
+}
+.scenario-card h3 {
+  font-size: 13px;
+  line-height: 1.65;
+}
+.scenario-card p {
+  font-size: 11px;
+  line-height: 1.9;
+}
+.scenario-phases span {
+  font-size: 8px;
+  line-height: 1.8;
+}
+.scenario-phases p {
+  font-size: 11px;
+  line-height: 1.9;
+}
+.lab-flow > div {
+  min-width: 90px;
+}
+.lab-flow span {
+  font-size: 10px;
+  line-height: 1.6;
+}
+.arch-node h3 {
+  font-size: 19px;
+  line-height: 1.6;
+}
+.arch-node > small {
+  font-size: 8px;
+  letter-spacing: 0.6px;
+  line-height: 1.8;
+  min-height: 28px;
+}
+.arch-node p {
+  font-size: 11px;
+  line-height: 1.9;
+}
+.arch-label {
+  font-size: 9px;
+  line-height: 1.8;
+  min-height: 30px;
+}
+.arch-line {
+  width: 45px;
+}
+.landing .arch-line {
+  width: 60px;
+}
+.architecture-details p,
+.trust-grid p {
+  font-size: 12px;
+  line-height: 1.9;
+}
+.modal-tabs {
+  gap: 2px;
+  flex-wrap: wrap;
+}
+.modal-tabs button {
+  font-size: 11px;
+  padding: 11px 13px;
+}
+.modal-actions {
+  flex-wrap: wrap;
+}
+.details-grid dt {
+  font-size: 11px;
+  line-height: 1.8;
+}
+.decrypt-steps {
+  font-size: 10px;
+  gap: 12px;
+  line-height: 1.8;
+}
+.analytics-filters label {
+  font-size: 11px;
+  width: 290px;
+  line-height: 1.8;
+}
+.analytics-filters > .badge {
+  white-space: normal;
+}
+.benchmark-notice p {
+  font-size: 12px;
+  line-height: 1.9;
+}
+.auth-message h1 {
+  font-size: 40px;
+  letter-spacing: -0.9px;
+  line-height: 1.45;
+}
+.auth-message p {
+  font-size: 13px;
+  line-height: 1.9;
+}
+.auth-form-inner {
+  max-width: 405px;
+}
+.auth-form-inner > p {
+  line-height: 1.9;
+}
+.auth-bottom {
+  font-size: 9px;
+  line-height: 1.8;
+}
+.demo-accounts small {
+  font-size: 9px;
+  line-height: 1.8;
+}
+.help-intro {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 25px;
+  background: linear-gradient(110deg, #8471f414, #3acecd05);
+  border: 1px solid #8471f433;
+  border-radius: 12px;
+}
+.help-intro > svg {
+  color: #a38be8;
+  margin-top: 5px;
+}
+.help-intro > div {
+  flex: 1;
+}
+.help-intro h2 {
+  font-size: 22px;
+  line-height: 1.6;
+}
+.help-intro p {
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 1.9;
+  max-width: 800px;
+}
+.help-intro > .badge {
+  margin-top: 6px;
+  white-space: normal;
+  max-width: 165px;
+}
+.help-anchors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 22px 0;
+}
+.help-anchors a {
+  font-size: 11px;
+  padding: 9px 13px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+.help-anchors a:hover {
+  border-color: var(--primary);
+  color: var(--text);
+}
+.help-workflows {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+}
+.guide-steps {
+  list-style: none;
+  counter-reset: guide;
+  margin: 0;
+  padding: 0;
+}
+.guide-steps > li {
+  counter-increment: guide;
+  position: relative;
+  padding: 0 0 23px 40px;
+  border-left: 1px solid var(--line);
+  margin-left: 13px;
+}
+.guide-steps > li:before {
+  content: counter(guide);
+  position: absolute;
+  left: -14px;
+  top: 0;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #8471f444;
+  color: #a58fdf;
+  background: var(--surface);
+  border-radius: 50%;
+  font-size: 11px;
+}
+.guide-steps h4 {
+  font-size: 13px;
+  line-height: 1.8;
+}
+.guide-steps p {
+  font-size: 12px;
+  line-height: 1.95;
+  margin-top: 8px;
+}
+.guide-steps > li:last-child {
+  border-left-color: transparent;
+  padding-bottom: 25px;
+}
+.help-columns {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 25px;
+}
+.help-columns h4 {
+  font-size: 13px;
+  line-height: 1.8;
+}
+.help-columns p {
+  margin-top: 9px;
+  font-size: 12px;
+  line-height: 1.9;
+}
+.help-demo-details {
+  margin-top: 20px;
+  border-top: 1px solid var(--line);
+  padding-top: 17px;
+}
+.help-demo-details summary {
+  font-size: 12px;
+  color: var(--text);
+  cursor: pointer;
+  line-height: 1.8;
+}
+.help-demo-details dl {
+  margin-top: 22px;
+}
+.help-demo-details .details-grid > div:last-child {
+  grid-column: auto;
+}
+.glossary {
+  margin: 0;
+}
+.glossary > div {
+  display: grid;
+  grid-template-columns: 210px 1fr;
+  gap: 20px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.glossary > div:last-child {
+  border: 0;
+  padding-bottom: 0;
+}
+.glossary dt {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.9;
+}
+.glossary dd {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.9;
+}
+.help-faq details {
+  padding: 17px 0;
+  border-bottom: 1px solid var(--line);
+}
+.help-faq details:last-child {
+  border: 0;
+  padding-bottom: 0;
+}
+.help-faq summary {
+  font-size: 13px;
+  line-height: 1.9;
+  cursor: pointer;
+  color: var(--text);
+}
+.help-faq details[open] summary {
+  color: var(--primary);
+}
+.help-faq p {
+  font-size: 12px;
+  line-height: 1.95;
+  padding: 13px 0 0 18px;
+  max-width: 1000px;
+}
+.help-next {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 24px;
+  margin-top: 22px;
+  background: var(--surface);
+}
+.help-next > svg {
+  color: #a38be8;
+}
+.help-next > div {
+  flex: 1;
+}
+.help-next h3 {
+  line-height: 1.7;
+}
+.help-next p {
+  font-size: 11px;
+  line-height: 1.9;
+  margin-top: 6px;
+}
+@media (min-width: 1600px) {
+  .sidebar {
+    width: 275px;
+  }
+  .app-main {
+    margin-left: 275px;
+  }
+  .nav-item {
+    font-size: 12px;
+  }
+  .page-title h1 {
+    font-size: 32px;
+  }
+}
+@media (max-width: 1200px) {
+  .sidebar {
+    width: 244px;
+  }
+  .app-main {
+    margin-left: 244px;
+  }
+  .nav-item {
+    font-size: 11px;
+    padding-inline: 9px;
+    gap: 8px;
+  }
+  .hero h1 {
+    font-size: 53px;
+  }
+  .overview-banner h2 {
+    font-size: 26px;
+  }
+  .page-title h1 {
+    font-size: 26px;
+  }
+  .page-actions {
+    max-width: 48%;
+  }
+  .metric-card > div {
+    font-size: 10px;
+  }
+  .metric-card > small {
+    font-size: 8px;
+  }
+  .arch-line {
+    width: 25px;
+  }
+  .arch-node h3 {
+    font-size: 16px;
+  }
+  .arch-node p {
+    font-size: 10px;
+  }
+  .arch-label {
+    font-size: 8px;
+  }
+}
+@media (max-width: 1000px) {
+  .page-title {
+    flex-wrap: wrap;
+  }
+  .page-actions {
+    max-width: 100%;
+    justify-content: flex-start;
+  }
+  .hero h1 {
+    font-size: 46px;
+  }
+  .overview-banner h2 {
+    font-size: 24px;
+  }
+  .lab-flow > div {
+    min-width: 80px;
+  }
+  .scenario-phases {
+    align-items: stretch;
+  }
+  .help-workflows {
+    grid-template-columns: 1fr;
+  }
+  .help-intro {
+    flex-wrap: wrap;
+  }
+  .help-intro > .badge {
+    margin-left: 48px;
+    max-width: none;
+  }
+  .help-columns {
+    gap: 18px;
+  }
+}
+@media (max-width: 760px) {
+  .sidebar {
+    width: 270px;
+  }
+  .app-main {
+    margin-left: 0;
+  }
+  .sidebar-close {
+    top: 24px;
+    right: 6px;
+  }
+  .sidebar > .brand-link {
+    margin-left: 2px;
+  }
+  .hero h1 {
+    font-size: 52px;
+  }
+  .hero-copy > p {
+    max-width: 440px;
+  }
+  .page-actions {
+    width: 100%;
+  }
+  .page-title h1 {
+    font-size: 26px;
+  }
+  .overview-banner h2 {
+    font-size: 24px;
+    max-width: 330px;
+  }
+  .banner-visual {
+    width: 170px;
+  }
+  .help-columns {
+    grid-template-columns: 1fr;
+  }
+  .help-next {
+    flex-wrap: wrap;
+  }
+  .help-next > .btn {
+    margin-left: 40px;
+  }
+  .glossary > div {
+    grid-template-columns: 165px 1fr;
+    gap: 15px;
+  }
+  .app-footer {
+    line-height: 1.9;
+  }
+  .topbar {
+    gap: 9px;
+  }
+  .breadcrumb {
+    max-width: 180px;
+    white-space: normal;
+    line-height: 1.6;
+  }
+  .breadcrumb > span {
+    overflow-wrap: anywhere;
+  }
+  .connection {
+    display: none;
+  }
+}
+@media (max-width: 540px) {
+  .hero h1 {
+    font-size: 42px;
+    letter-spacing: -1px;
+    line-height: 1.25;
+  }
+  .hero-copy > .badge {
+    font-size: 7px;
+    letter-spacing: 0.45px;
+  }
+  .hero-actions {
+    gap: 9px;
+  }
+  .hero-actions .btn-ghost {
+    padding: 12px;
+  }
+  .hero-trust {
+    font-size: 9px;
+    gap: 14px;
+  }
+  .landing-nav .brand small {
+    font-size: 5px;
+  }
+  .landing-nav .btn {
+    font-size: 10px;
+    max-width: 115px;
+  }
+  .hero-copy > p {
+    font-size: 12px;
+  }
+  .floating-chip > div {
+    font-size: 9px;
+  }
+  .floating-chip small {
+    font-size: 8px;
+  }
+  .chip-two {
+    right: -22px;
+    max-width: 235px;
+  }
+  .scene-caption {
+    font-size: 6px;
+    letter-spacing: 0.8px;
+  }
+  .landing-section > h2 {
+    font-size: 25px;
+  }
+  .step-card h3 {
+    font-size: 12px;
+  }
+  .step-card p {
+    font-size: 11px;
+  }
+  .feature-grid h3 {
+    font-size: 14px;
+  }
+  .landing-cta h2 {
+    font-size: 23px;
+  }
+  .landing-footer > small {
+    font-size: 9px;
+  }
+  .page-title h1 {
+    font-size: 25px;
+  }
+  .page-title p {
+    font-size: 12px;
+  }
+  .eyebrow {
+    font-size: 8px;
+    letter-spacing: 0.85px;
+  }
+  .overview-banner h2 {
+    font-size: 25px;
+    max-width: 235px;
+  }
+  .overview-banner p {
+    font-size: 10px;
+    max-width: 235px;
+  }
+  .overview-banner {
+    min-height: 300px;
+  }
+  .overview-banner a {
+    font-size: 10px;
+  }
+  .metric-card > div {
+    font-size: 11px;
+  }
+  .metric-card > small {
+    font-size: 9px;
+    min-height: 45px;
+  }
+  .metric-card {
+    padding: 16px 13px;
+  }
+  .metric-card strong {
+    font-size: 26px;
+  }
+  .panel-head h3 {
+    font-size: 14px;
+  }
+  .panel-head p {
+    font-size: 11px;
+  }
+  .badge {
+    font-size: 9px;
+  }
+  .panel-head > .badge {
+    max-width: 115px;
+    white-space: normal;
+    text-align: center;
+  }
+  .type-legend {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 18px;
+    padding: 0 5px;
+  }
+  .type-legend > div {
+    font-size: 10px;
+    align-items: flex-start;
+  }
+  .type-legend i {
+    margin-top: 4px;
+  }
+  .activity-item strong {
+    font-size: 11px;
+  }
+  .security-note p {
+    font-size: 11px;
+  }
+  .overview-note {
+    font-size: 9px;
+  }
+  .overview-note > span {
+    line-height: 1.9;
+  }
+  .overview-note a {
+    font-size: 10px;
+  }
+  .table-toolbar > select {
+    min-width: 110px;
+    font-size: 11px;
+  }
+  .file-table th {
+    font-size: 8px;
+  }
+  .modal-tabs button {
+    padding: 10px 8px;
+    font-size: 10px;
+  }
+  .modal-tabs svg {
+    width: 13px;
+  }
+  .modal-actions > .btn {
+    font-size: 11px;
+    white-space: normal;
+  }
+  .recipient-list .btn {
+    white-space: normal;
+    max-width: 110px;
+    line-height: 1.6;
+  }
+  .key-summary h2 {
+    font-size: 19px;
+  }
+  .key-summary p {
+    font-size: 11px;
+  }
+  .key-summary > .btn {
+    font-size: 11px;
+  }
+  .key-summary .badge {
+    line-height: 1.7;
+    white-space: normal;
+  }
+  .key-card-head h3 {
+    font-size: 12px;
+  }
+  .key-card-head .badge {
+    font-size: 9px;
+  }
+  .key-card-head > div {
+    min-width: 150px;
+  }
+  .scenario-card h3 {
+    font-size: 12px;
+  }
+  .scenario-card p {
+    font-size: 10px;
+  }
+  .scenario-phases p {
+    font-size: 12px;
+  }
+  .lab-flow {
+    gap: 6px;
+  }
+  .lab-flow > div {
+    min-width: 65px;
+    max-width: 90px;
+  }
+  .lab-flow span {
+    font-size: 9px;
+  }
+  .lab-flow i {
+    width: 14px;
+  }
+  .lab-execution .btn {
+    font-size: 11px;
+  }
+  .evidence-result > div {
+    gap: 10px;
+  }
+  .evidence-result > small {
+    font-size: 9px;
+    line-height: 1.9;
+  }
+  .help-intro {
+    padding: 20px;
+    gap: 13px;
+  }
+  .help-intro > svg {
+    width: 24px;
+  }
+  .help-intro h2 {
+    font-size: 19px;
+  }
+  .help-intro > .badge {
+    margin-left: 37px;
+  }
+  .help-intro p {
+    font-size: 12px;
+  }
+  .help-anchors {
+    gap: 8px;
+  }
+  .help-anchors a {
+    font-size: 10px;
+    padding: 8px 10px;
+  }
+  .guide-steps > li {
+    padding-left: 27px;
+  }
+  .guide-steps h4 {
+    font-size: 12px;
+  }
+  .guide-steps p {
+    font-size: 12px;
+  }
+  .glossary > div {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .help-demo-details .details-grid {
+    grid-template-columns: 1fr;
+  }
+  .help-demo-details .btn {
+    white-space: normal;
+    text-align: left;
+  }
+  .help-faq summary {
+    font-size: 12px;
+  }
+  .help-next {
+    padding: 20px;
+    gap: 12px;
+  }
+  .help-next > div {
+    min-width: 230px;
+  }
+  .help-next > .btn {
+    margin-left: 0;
+    white-space: normal;
+  }
+  .auth-form-area > .back-link {
+    max-width: 145px;
+    text-align: right;
+    line-height: 1.7;
+    top: 27px;
+  }
+  .auth-art .brand {
+    font-size: 18px;
+  }
+  .auth-art .brand small {
+    font-size: 5px;
+  }
+  .auth-form-inner h1 {
+    font-size: 28px;
+  }
+  .auth-form-inner .eyebrow {
+    font-size: 8px;
+  }
+  .auth-form-inner > p {
+    font-size: 12px;
+  }
+  .auth-switch {
+    font-size: 12px !important;
+  }
+  .password-strength small {
+    font-size: 9px;
+    line-height: 1.8;
+  }
+  .auth-bottom {
+    font-size: 9px;
+  }
+}

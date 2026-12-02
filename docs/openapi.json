@@ -1,0 +1,1913 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "SecureVault API",
+    "version": "1.0.0",
+    "description": "Chỉ lưu nội dung tệp dạng bản mã; siêu dữ liệu vẫn hiển thị. Mật mã thực hiện ở máy khách tin cậy; máy chủ kiểm tra quyền và mã chống CSRF."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:5000",
+      "description": "Chỉ phát triển qua địa chỉ loopback."
+    },
+    {
+      "url": "https://api.securevault.test:5000",
+      "description": "Thực nghiệm ba máy ảo."
+    }
+  ],
+  "paths": {
+    "/api/health": {
+      "get": {
+        "summary": "Kiểm tra trạng thái API",
+        "operationId": "get_health_0",
+        "tags": [
+          "health"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Trả kết quả JSON thành công."
+          },
+          "400": {
+            "description": "Dữ liệu yêu cầu không hợp lệ."
+          },
+          "401": {
+            "description": "Cần đăng nhập để tiếp tục."
+          },
+          "403": {
+            "description": "Bị từ chối do quyền truy cập, mã chống CSRF hoặc nguồn yêu cầu không hợp lệ."
+          },
+          "404": {
+            "description": "Không tìm thấy tài nguyên."
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất yêu cầu."
+          }
+        }
+      }
+    },
+    "/api/auth/csrf": {
+      "get": {
+        "summary": "Khởi tạo mã chống CSRF",
+        "operationId": "get_csrf_1",
+        "tags": [
+          "auth"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Trả kết quả JSON thành công."
+          },
+          "400": {
+            "description": "Dữ liệu yêu cầu không hợp lệ."
+          },
+          "401": {
+            "description": "Cần đăng nhập để tiếp tục."
+          },
+          "403": {
+            "description": "Bị từ chối do quyền truy cập, mã chống CSRF hoặc nguồn yêu cầu không hợp lệ."
+          },
+          "404": {
+            "description": "Không tìm thấy tài nguyên."
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất yêu cầu."
+          }
+        }
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "summary": "Đăng ký tài khoản",
+        "operationId": "post_api_register_2",
+        "tags": [
+          "auth"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Trả kết quả JSON thành công."
+          },
+          "400": {
+            "description": "Dữ liệu yêu cầu không hợp lệ."
+          },
+          "401": {
+            "description": "Cần đăng nhập để tiếp tục."
+          },
+          "403": {
+            "description": "Bị từ chối do quyền truy cập, mã chống CSRF hoặc nguồn yêu cầu không hợp lệ."
+          },
+          "404": {
+            "description": "Không tìm thấy tài nguyên."
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất yêu cầu."
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Lấy từ GET /api/auth/csrf; dùng mã mới do API trả về sau đăng nhập."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "username": {
+                    "type": "string",
+                    "minLength": 3
+                  },
+                  "full_name": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 12,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "email",
+                  "username",
+                  "full_name",
+                  "password"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "summary": "Đăng nhập",
+        "operationId": "post_api_signin_3",
+        "tags": [
+          "auth"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Trả kết quả JSON thành công."
+          },
+          "400": {
+            "description": "Dữ liệu yêu cầu không hợp lệ."
+          },
+          "401": {
+            "description": "Cần đăng nhập để tiếp tục."
+          },
+          "403": {
+            "description": "Bị từ chối do quyền truy cập, mã chống CSRF hoặc nguồn yêu cầu không hợp lệ."
+          },
+          "404": {
+            "description": "Không tìm thấy tài nguyên."
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất yêu cầu."
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Lấy từ GET /api/auth/csrf; dùng mã mới do API trả về sau đăng nhập."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "password": {
+                    "type": "string",
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "email",
+                  "password"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "summary": "Xem tài khoản hiện tại",
+        "operationId": "get_api_me_4",
+        "tags": [
+          "auth"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trả kết quả JSON thành công."
+          },
+          "400": {
+            "description": "Dữ liệu yêu cầu không hợp lệ."
+          },
+          "401": {
+            "description": "Cần đăng nhập để tiếp tục."
+          },
+          "403": {
+            "description": "Bị từ chối do quyền truy cập, mã chống CSRF hoặc nguồn yêu cầu không hợp lệ."
+          },
+          "404": {
+            "description": "Không tìm thấy tài nguyên."
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất yêu cầu."
+          }
+        }
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "summary": "Đăng xuất và vô hiệu hóa phiên",
+        "operationId": "post_api_signout_5",
+        "tags": [
+          "auth"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trả kết quả JSON thành công."
+          },
+          "400": {
+            "description": "Dữ liệu yêu cầu không hợp lệ."
+          },
+          "401": {
+            "description": "Cần đăng nhập để tiếp tục."
+          },
+          "403": {
+            "description": "Bị từ chối do quyền truy cập, mã chống CSRF hoặc nguồn yêu cầu không hợp lệ."
+          },
+          "404": {
+            "description": "Không tìm thấy tài nguyên."
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất yêu cầu."
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Lấy từ GET /api/auth/csrf; dùng mã mới do API trả về sau đăng nhập."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/password": {
+      "put": {
+        "summary": "Đổi mật khẩu đăng nhập",
+        "operationId": "put_api_password_change_6",
+        "tags": [
+          "auth"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trả kết quả JSON thành công."
+          },
+          "400": {
+            "description": "Dữ liệu yêu cầu không hợp lệ."
+          },
+          "401": {
+            "description": "Cần đăng nhập để tiếp tục."
+          },
+          "403": {
+            "description": "Bị từ chối do quyền truy cập, mã chống CSRF hoặc nguồn yêu cầu không hợp lệ."
+          },
+          "404": {
+            "description": "Không tìm thấy tài nguyên."
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất yêu cầu."
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Lấy từ GET /api/auth/csrf; dùng mã mới do API trả về sau đăng nhập."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "current_password": {
+                    "type": "string"
+                  },
+                  "new_password": {
+                    "type": "string",
+                    "minLength": 12,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "current_password",
+                  "new_password"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/profile": {
+      "put": {
+        "summary": "Cập nhật thông tin cá nhân",
+        "operationId": "put_api_profile_7",
+        "tags": [
+          "auth"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trả kết quả JSON thành công."
+          },
+          "400": {
+            "description": "Dữ liệu yêu cầu không hợp lệ."
+          },
+          "401": {
+            "description": "Cần đăng nhập để tiếp tục."
+          },
+          "403": {
+            "description": "Bị từ chối do quyền truy cập, mã chống CSRF hoặc nguồn yêu cầu không hợp lệ."
+          },
+          "404": {
+            "description": "Không tìm thấy tài nguyên."
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất yêu cầu."
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Lấy từ GET /api/auth/csrf; dùng mã mới do API trả về sau đăng nhập."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "full_name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  }
+                },
+                "required": [
+                  "full_name"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/users": {
+      "get": {
+        "summary": "Liệt kê người dùng và khóa công khai hiện hành",
+        "operationId": "get_api_users_8",
+        "tags": [
+          "users"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trả kết quả JSON thành công."
+          },
+          "400": {
+            "description": "Dữ liệu yêu cầu không hợp lệ."
+          },
+          "401": {
+            "description": "Cần đăng nhập để tiếp tục."
+          },
+          "403": {
+            "description": "Bị từ chối do quyền truy cập, mã chống CSRF hoặc nguồn yêu cầu không hợp lệ."
+          },
+          "404": {
+            "description": "Không tìm thấy tài nguyên."
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất yêu cầu."
+          }
+        }
+      }
+    },
+    "/api/keys/rotate": {
+      "post": {
+        "summary": "Đăng ký hoặc xoay khóa công khai",
+        "operationId": "post_api_register_key_9",
+        "tags": [
+          "keys"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trả kết quả JSON thành công."
+          },
+          "400": {
+            "description": "Dữ liệu yêu cầu không hợp lệ."
+          },
+          "401": {
+            "description": "Cần đăng nhập để tiếp tục."
+          },
+          "403": {
+            "description": "Bị từ chối do quyền truy cập, mã chống CSRF hoặc nguồn yêu cầu không hợp lệ."
+          },
+          "404": {
+            "description": "Không tìm thấy tài nguyên."
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất yêu cầu."
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Lấy từ GET /api/auth/csrf; dùng mã mới do API trả về sau đăng nhập."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "public_key_pem": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "public_key_pem"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/keys/public": {
+      "post": {
+        "summary": "Đăng ký hoặc xoay khóa công khai",
+        "operationId": "post_api_register_key_10",
+        "tags": [
+          "keys"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trả kết quả JSON thành công."
+          },
+          "400": {
+            "description": "Dữ liệu yêu cầu không hợp lệ."
+          },
+          "401": {
+            "description": "Cần đăng nhập để tiếp tục."
+          },
+          "403": {
+            "description": "Bị từ chối do quyền truy cập, mã chống CSRF hoặc nguồn yêu cầu không hợp lệ."
+          },
+          "404": {
+            "description": "Không tìm thấy tài nguyên."
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất yêu cầu."
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Lấy từ GET /api/auth/csrf; dùng mã mới do API trả về sau đăng nhập."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "public_key_pem": {
+                    "type": "string",
+                    "description": "Chỉ nhận khóa công khai RSA-3072 SPKI; không gửi khóa bí mật."
+                  }
+                },
+                "required": [
+                  "public_key_pem"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/keys/me": {
+      "get": {
+        "summary": "Xem lịch sử khóa công khai của tài khoản",
+        "operationId": "get_api_my_keys_11",
+        "tags": [
+          "keys"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trả kết quả JSON thành công."
+          },
+          "400": {
+            "description": "Dữ liệu yêu cầu không hợp lệ."
+          },
+          "401": {
+            "description": "Cần đăng nhập để tiếp tục."
+          },
+          "403": {
+            "description": "Bị từ chối do quyền truy cập, mã chống CSRF hoặc nguồn yêu cầu không hợp lệ."
+          },
+          "404": {
+            "description": "Không tìm thấy tài nguyên."
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất yêu cầu."
+          }
+        }
+      }
+    },
+    "/api/keys/users/{user_id}": {
+      "get": {
+        "summary": "Xem khóa công khai của người dùng",
+        "operationId": "get_api_user_keys_12",
+        "tags": [
+          "keys"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trả kết quả JSON thành công."
+          },
+          "400": {
+            "description": "Dữ liệu yêu cầu không hợp lệ."
+          },
+          "401": {
+            "description": "Cần đăng nhập để tiếp tục."
+          },
+          "403": {
+            "description": "Bị từ chối do quyền truy cập, mã chống CSRF hoặc nguồn yêu cầu không hợp lệ."
+          },
+          "404": {
+            "description": "Không tìm thấy tài nguyên."
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất yêu cầu."
+          }
+        },
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/api/keys/fingerprint/{key_id}": {
+      "get": {
+        "summary": "Xem dấu vân tay khóa công khai",
+        "operationId": "get_api_key_fingerprint_13",
+        "tags": [
+          "keys"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trả kết quả JSON thành công."
+          },
+          "400": {
+            "description": "Dữ liệu yêu cầu không hợp lệ."
+          },
+          "401": {
+            "description": "Cần đăng nhập để tiếp tục."
+          },
+          "403": {
+            "description": "Bị từ chối do quyền truy cập, mã chống CSRF hoặc nguồn yêu cầu không hợp lệ."
+          },
+          "404": {
+            "description": "Không tìm thấy tài nguyên."
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất yêu cầu."
+          }
+        },
+        "parameters": [
+          {
+            "name": "key_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/api/files/upload": {
+      "post": {
+        "summary": "Tải bản mã và khóa phiên đã bọc lên",
+        "operationId": "post_api_upload_14",
+        "tags": [
+          "files"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trả kết quả JSON thành công."
+          },
+          "400": {
+            "description": "Dữ liệu yêu cầu không hợp lệ."
+          },
+          "401": {
+            "description": "Cần đăng nhập để tiếp tục."
+          },
+          "403": {
+            "description": "Bị từ chối do quyền truy cập, mã chống CSRF hoặc nguồn yêu cầu không hợp lệ."
+          },
+          "404": {
+            "description": "Không tìm thấy tài nguyên."
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất yêu cầu."
+          },
+          "201": {
+            "description": "Đã lưu bản mã; trả về siêu dữ liệu tệp."
+          },
+          "413": {
+            "description": "Tệp gốc vượt 50 MiB hoặc tổng nội dung yêu cầu vượt 51 MiB."
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Lấy từ GET /api/auth/csrf; dùng mã mới do API trả về sau đăng nhập."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "metadata",
+                  "ciphertext"
+                ],
+                "properties": {
+                  "metadata": {
+                    "type": "string",
+                    "description": "Chuỗi JSON theo UploadMetadata; không có giá trị băm bản rõ hoặc khóa bí mật."
+                  },
+                  "ciphertext": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "Bản mã không kèm thẻ GCM ở cuối; tệp gốc tối đa 50 MiB."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/files": {
+      "get": {
+        "summary": "Liệt kê tệp thuộc phạm vi truy cập",
+        "operationId": "get_api_files_15",
+        "tags": [
+          "files"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trả kết quả JSON thành công."
+          },
+          "400": {
+            "description": "Dữ liệu yêu cầu không hợp lệ."
+          },
+          "401": {
+            "description": "Cần đăng nhập để tiếp tục."
+          },
+          "403": {
+            "description": "Bị từ chối do quyền truy cập, mã chống CSRF hoặc nguồn yêu cầu không hợp lệ."
+          },
+          "404": {
+            "description": "Không tìm thấy tài nguyên."
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất yêu cầu."
+          }
+        }
+      }
+    },
+    "/api/files/{file_id}": {
+      "get": {
+        "summary": "Xem siêu dữ liệu tệp",
+        "operationId": "get_api_detail_16",
+        "tags": [
+          "files"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trả kết quả JSON thành công."
+          },
+          "400": {
+            "description": "Dữ liệu yêu cầu không hợp lệ."
+          },
+          "401": {
+            "description": "Cần đăng nhập để tiếp tục."
+          },
+          "403": {
+            "description": "Bị từ chối do quyền truy cập, mã chống CSRF hoặc nguồn yêu cầu không hợp lệ."
+          },
+          "404": {
+            "description": "Không tìm thấy tài nguyên."
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất yêu cầu."
+          }
+        },
+        "parameters": [
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "delete": {
+        "summary": "Xóa bản mã do tài khoản sở hữu",
+        "operationId": "delete_api_delete_18",
+        "tags": [
+          "files"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trả kết quả JSON thành công."
+          },
+          "400": {
+            "description": "Dữ liệu yêu cầu không hợp lệ."
+          },
+          "401": {
+            "description": "Cần đăng nhập để tiếp tục."
+          },
+          "403": {
+            "description": "Bị từ chối do quyền truy cập, mã chống CSRF hoặc nguồn yêu cầu không hợp lệ."
+          },
+          "404": {
+            "description": "Không tìm thấy tài nguyên."
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất yêu cầu."
+          }
+        },
+        "parameters": [
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Lấy từ GET /api/auth/csrf; dùng mã mới do API trả về sau đăng nhập."
+          }
+        ]
+      }
+    },
+    "/api/files/{file_id}/download": {
+      "get": {
+        "summary": "Tải gói bản mã dành cho người dùng hiện tại",
+        "operationId": "get_api_download_17",
+        "tags": [
+          "files"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Gói bản mã chỉ kèm khóa phiên đã bọc dành cho người dùng hiện tại.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VaultPackage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu yêu cầu không hợp lệ."
+          },
+          "401": {
+            "description": "Cần đăng nhập để tiếp tục."
+          },
+          "403": {
+            "description": "Bị từ chối do quyền truy cập, mã chống CSRF hoặc nguồn yêu cầu không hợp lệ."
+          },
+          "404": {
+            "description": "Không tìm thấy tài nguyên."
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất yêu cầu."
+          }
+        },
+        "parameters": [
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/files/{file_id}/share": {
+      "post": {
+        "summary": "Chia sẻ bằng khóa phiên đã bọc lại tại máy khách",
+        "operationId": "post_api_share_18",
+        "tags": [
+          "files"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trả kết quả JSON thành công."
+          },
+          "400": {
+            "description": "Dữ liệu yêu cầu không hợp lệ."
+          },
+          "401": {
+            "description": "Cần đăng nhập để tiếp tục."
+          },
+          "403": {
+            "description": "Bị từ chối do quyền truy cập, mã chống CSRF hoặc nguồn yêu cầu không hợp lệ."
+          },
+          "404": {
+            "description": "Không tìm thấy tài nguyên."
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất yêu cầu."
+          }
+        },
+        "parameters": [
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Lấy từ GET /api/auth/csrf; dùng mã mới do API trả về sau đăng nhập."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "wrapped_keys": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Grant"
+                    },
+                    "minItems": 1,
+                    "maxItems": 20
+                  }
+                },
+                "required": [
+                  "wrapped_keys"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/files/{file_id}/revoke": {
+      "post": {
+        "summary": "Thu hồi quyền tải tiếp của người nhận",
+        "operationId": "post_api_revoke_19",
+        "tags": [
+          "files"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trả kết quả JSON thành công."
+          },
+          "400": {
+            "description": "Dữ liệu yêu cầu không hợp lệ."
+          },
+          "401": {
+            "description": "Cần đăng nhập để tiếp tục."
+          },
+          "403": {
+            "description": "Bị từ chối do quyền truy cập, mã chống CSRF hoặc nguồn yêu cầu không hợp lệ."
+          },
+          "404": {
+            "description": "Không tìm thấy tài nguyên."
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất yêu cầu."
+          }
+        },
+        "parameters": [
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Lấy từ GET /api/auth/csrf; dùng mã mới do API trả về sau đăng nhập."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "recipient_id": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "recipient_id"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/files/{file_id}/activity": {
+      "get": {
+        "summary": "Xem hoạt động liên quan đến tệp",
+        "operationId": "get_api_file_activity_20",
+        "tags": [
+          "files"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trả kết quả JSON thành công."
+          },
+          "400": {
+            "description": "Dữ liệu yêu cầu không hợp lệ."
+          },
+          "401": {
+            "description": "Cần đăng nhập để tiếp tục."
+          },
+          "403": {
+            "description": "Bị từ chối do quyền truy cập, mã chống CSRF hoặc nguồn yêu cầu không hợp lệ."
+          },
+          "404": {
+            "description": "Không tìm thấy tài nguyên."
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất yêu cầu."
+          }
+        },
+        "parameters": [
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/files/{file_id}/events": {
+      "post": {
+        "summary": "Lưu sự kiện giải mã do máy khách báo cáo",
+        "operationId": "post_api_file_event_21",
+        "tags": [
+          "files"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trả kết quả JSON thành công."
+          },
+          "400": {
+            "description": "Dữ liệu yêu cầu không hợp lệ."
+          },
+          "401": {
+            "description": "Cần đăng nhập để tiếp tục."
+          },
+          "403": {
+            "description": "Bị từ chối do quyền truy cập, mã chống CSRF hoặc nguồn yêu cầu không hợp lệ."
+          },
+          "404": {
+            "description": "Không tìm thấy tài nguyên."
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất yêu cầu."
+          }
+        },
+        "parameters": [
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Lấy từ GET /api/auth/csrf; dùng mã mới do API trả về sau đăng nhập."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "event": {
+                    "enum": [
+                      "decrypt.success",
+                      "decrypt.failure",
+                      "integrity.failure"
+                    ]
+                  }
+                },
+                "required": [
+                  "event"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/security/events": {
+      "get": {
+        "summary": "Tra cứu hoặc xuất nhật ký kiểm toán",
+        "operationId": "get_api_logs_22",
+        "tags": [
+          "security"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trả kết quả JSON thành công."
+          },
+          "400": {
+            "description": "Dữ liệu yêu cầu không hợp lệ."
+          },
+          "401": {
+            "description": "Cần đăng nhập để tiếp tục."
+          },
+          "403": {
+            "description": "Bị từ chối do quyền truy cập, mã chống CSRF hoặc nguồn yêu cầu không hợp lệ."
+          },
+          "404": {
+            "description": "Không tìm thấy tài nguyên."
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất yêu cầu."
+          }
+        }
+      }
+    },
+    "/api/security/audit-logs": {
+      "get": {
+        "summary": "Tra cứu hoặc xuất nhật ký kiểm toán",
+        "operationId": "get_api_logs_23",
+        "tags": [
+          "security"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trả kết quả JSON thành công."
+          },
+          "400": {
+            "description": "Dữ liệu yêu cầu không hợp lệ."
+          },
+          "401": {
+            "description": "Cần đăng nhập để tiếp tục."
+          },
+          "403": {
+            "description": "Bị từ chối do quyền truy cập, mã chống CSRF hoặc nguồn yêu cầu không hợp lệ."
+          },
+          "404": {
+            "description": "Không tìm thấy tài nguyên."
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất yêu cầu."
+          }
+        }
+      }
+    },
+    "/api/dashboard/charts": {
+      "get": {
+        "summary": "Tổng hợp số liệu từ cơ sở dữ liệu",
+        "operationId": "get_api_dashboard_24",
+        "tags": [
+          "dashboard"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trả kết quả JSON thành công."
+          },
+          "400": {
+            "description": "Dữ liệu yêu cầu không hợp lệ."
+          },
+          "401": {
+            "description": "Cần đăng nhập để tiếp tục."
+          },
+          "403": {
+            "description": "Bị từ chối do quyền truy cập, mã chống CSRF hoặc nguồn yêu cầu không hợp lệ."
+          },
+          "404": {
+            "description": "Không tìm thấy tài nguyên."
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất yêu cầu."
+          }
+        }
+      }
+    },
+    "/api/dashboard/storage": {
+      "get": {
+        "summary": "Tổng hợp số liệu từ cơ sở dữ liệu",
+        "operationId": "get_api_dashboard_25",
+        "tags": [
+          "dashboard"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trả kết quả JSON thành công."
+          },
+          "400": {
+            "description": "Dữ liệu yêu cầu không hợp lệ."
+          },
+          "401": {
+            "description": "Cần đăng nhập để tiếp tục."
+          },
+          "403": {
+            "description": "Bị từ chối do quyền truy cập, mã chống CSRF hoặc nguồn yêu cầu không hợp lệ."
+          },
+          "404": {
+            "description": "Không tìm thấy tài nguyên."
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất yêu cầu."
+          }
+        }
+      }
+    },
+    "/api/dashboard/activity": {
+      "get": {
+        "summary": "Tổng hợp số liệu từ cơ sở dữ liệu",
+        "operationId": "get_api_dashboard_26",
+        "tags": [
+          "dashboard"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trả kết quả JSON thành công."
+          },
+          "400": {
+            "description": "Dữ liệu yêu cầu không hợp lệ."
+          },
+          "401": {
+            "description": "Cần đăng nhập để tiếp tục."
+          },
+          "403": {
+            "description": "Bị từ chối do quyền truy cập, mã chống CSRF hoặc nguồn yêu cầu không hợp lệ."
+          },
+          "404": {
+            "description": "Không tìm thấy tài nguyên."
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất yêu cầu."
+          }
+        }
+      }
+    },
+    "/api/dashboard/overview": {
+      "get": {
+        "summary": "Tổng hợp số liệu từ cơ sở dữ liệu",
+        "operationId": "get_api_dashboard_27",
+        "tags": [
+          "dashboard"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trả kết quả JSON thành công."
+          },
+          "400": {
+            "description": "Dữ liệu yêu cầu không hợp lệ."
+          },
+          "401": {
+            "description": "Cần đăng nhập để tiếp tục."
+          },
+          "403": {
+            "description": "Bị từ chối do quyền truy cập, mã chống CSRF hoặc nguồn yêu cầu không hợp lệ."
+          },
+          "404": {
+            "description": "Không tìm thấy tài nguyên."
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất yêu cầu."
+          }
+        }
+      }
+    },
+    "/api/security/scenarios/{code}/run": {
+      "post": {
+        "summary": "Chạy kiểm tra quyền hoặc lưu bằng chứng thử nghiệm",
+        "operationId": "post_api_scenario_record_28",
+        "tags": [
+          "security"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trả kết quả JSON thành công."
+          },
+          "400": {
+            "description": "Dữ liệu yêu cầu không hợp lệ."
+          },
+          "401": {
+            "description": "Cần đăng nhập để tiếp tục."
+          },
+          "403": {
+            "description": "Bị từ chối do quyền truy cập, mã chống CSRF hoặc nguồn yêu cầu không hợp lệ."
+          },
+          "404": {
+            "description": "Không tìm thấy tài nguyên."
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất yêu cầu."
+          }
+        },
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Lấy từ GET /api/auth/csrf; dùng mã mới do API trả về sau đăng nhập."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/security/scenarios/{code}/results": {
+      "get": {
+        "summary": "Xem lịch sử kết quả thử nghiệm",
+        "operationId": "get_api_scenario_results_29",
+        "tags": [
+          "security"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trả kết quả JSON thành công."
+          },
+          "400": {
+            "description": "Dữ liệu yêu cầu không hợp lệ."
+          },
+          "401": {
+            "description": "Cần đăng nhập để tiếp tục."
+          },
+          "403": {
+            "description": "Bị từ chối do quyền truy cập, mã chống CSRF hoặc nguồn yêu cầu không hợp lệ."
+          },
+          "404": {
+            "description": "Không tìm thấy tài nguyên."
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất yêu cầu."
+          }
+        },
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/benchmarks": {
+      "get": {
+        "summary": "Liệt kê kết quả đo hiệu năng",
+        "operationId": "get_api_benchmarks_30",
+        "tags": [
+          "benchmarks"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trả kết quả JSON thành công."
+          },
+          "400": {
+            "description": "Dữ liệu yêu cầu không hợp lệ."
+          },
+          "401": {
+            "description": "Cần đăng nhập để tiếp tục."
+          },
+          "403": {
+            "description": "Bị từ chối do quyền truy cập, mã chống CSRF hoặc nguồn yêu cầu không hợp lệ."
+          },
+          "404": {
+            "description": "Không tìm thấy tài nguyên."
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất yêu cầu."
+          }
+        }
+      }
+    },
+    "/api/benchmarks/{run_id}": {
+      "get": {
+        "summary": "Xem chi tiết lượt đo",
+        "operationId": "get_api_benchmark_detail_31",
+        "tags": [
+          "benchmarks"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trả kết quả JSON thành công."
+          },
+          "400": {
+            "description": "Dữ liệu yêu cầu không hợp lệ."
+          },
+          "401": {
+            "description": "Cần đăng nhập để tiếp tục."
+          },
+          "403": {
+            "description": "Bị từ chối do quyền truy cập, mã chống CSRF hoặc nguồn yêu cầu không hợp lệ."
+          },
+          "404": {
+            "description": "Không tìm thấy tài nguyên."
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất yêu cầu."
+          }
+        },
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/api/benchmarks/run": {
+      "post": {
+        "summary": "Lưu đợt đo Web Crypto do quản trị viên gửi lên",
+        "operationId": "post_api_benchmark_record_32",
+        "tags": [
+          "benchmarks"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trả kết quả JSON thành công."
+          },
+          "400": {
+            "description": "Dữ liệu yêu cầu không hợp lệ."
+          },
+          "401": {
+            "description": "Cần đăng nhập để tiếp tục."
+          },
+          "403": {
+            "description": "Bị từ chối do quyền truy cập, mã chống CSRF hoặc nguồn yêu cầu không hợp lệ."
+          },
+          "404": {
+            "description": "Không tìm thấy tài nguyên."
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất yêu cầu."
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Lấy từ GET /api/auth/csrf; dùng mã mới do API trả về sau đăng nhập."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "runs": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 150,
+                    "items": {
+                      "type": "object"
+                    },
+                    "description": "Chỉ quản trị viên: nhận kết quả Web Crypto đã đo tại máy khách, có nguồn tự báo cáo."
+                  }
+                },
+                "required": [
+                  "runs"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/benchmarks/export": {
+      "get": {
+        "summary": "Xuất kết quả đo hiệu năng thành CSV",
+        "operationId": "get_api_benchmark_export_33",
+        "tags": [
+          "benchmarks"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trả kết quả JSON thành công."
+          },
+          "400": {
+            "description": "Dữ liệu yêu cầu không hợp lệ."
+          },
+          "401": {
+            "description": "Cần đăng nhập để tiếp tục."
+          },
+          "403": {
+            "description": "Bị từ chối do quyền truy cập, mã chống CSRF hoặc nguồn yêu cầu không hợp lệ."
+          },
+          "404": {
+            "description": "Không tìm thấy tài nguyên."
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất yêu cầu."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "sessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "session"
+      }
+    },
+    "schemas": {
+      "Grant": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "user_id": {
+            "type": "integer"
+          },
+          "public_key_id": {
+            "type": "integer"
+          },
+          "fingerprint": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "wrapped_key": {
+            "type": "string",
+            "contentEncoding": "base64",
+            "description": "Khóa đã bọc RSA-OAEP dài 384 byte."
+          }
+        },
+        "required": [
+          "user_id",
+          "public_key_id",
+          "fingerprint",
+          "wrapped_key"
+        ]
+      },
+      "VaultPackage": {
+        "type": "object",
+        "properties": {
+          "package_version": {
+            "const": 1
+          },
+          "file_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "original_filename": {
+            "type": "string",
+            "maxLength": 240
+          },
+          "mime_type": {
+            "type": "string"
+          },
+          "original_size": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 52428800
+          },
+          "encrypted_size": {
+            "type": "integer"
+          },
+          "algorithm": {
+            "const": "AES-256-GCM+RSA-OAEP-SHA256"
+          },
+          "nonce": {
+            "type": "string",
+            "contentEncoding": "base64",
+            "description": "Nonce 12 byte (96 bit)."
+          },
+          "authentication_tag": {
+            "type": "string",
+            "contentEncoding": "base64",
+            "description": "Thẻ xác thực 16 byte, tách riêng khỏi bản mã."
+          },
+          "aad": {
+            "type": "string",
+            "description": "JSON UTF-8 chuẩn hóa với thứ tự trường cố định; xem architecture.md."
+          },
+          "ciphertext": {
+            "type": "string",
+            "contentEncoding": "base64"
+          },
+          "wrapped_keys": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Grant"
+            }
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "package_version",
+          "file_id",
+          "original_filename",
+          "mime_type",
+          "original_size",
+          "encrypted_size",
+          "algorithm",
+          "nonce",
+          "authentication_tag",
+          "aad",
+          "ciphertext",
+          "wrapped_keys"
+        ]
+      },
+      "UploadMetadata": {
+        "type": "object",
+        "properties": {
+          "package_version": {
+            "const": 1
+          },
+          "file_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "original_filename": {
+            "type": "string",
+            "maxLength": 240
+          },
+          "mime_type": {
+            "type": "string"
+          },
+          "original_size": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 52428800
+          },
+          "encrypted_size": {
+            "type": "integer"
+          },
+          "algorithm": {
+            "const": "AES-256-GCM+RSA-OAEP-SHA256"
+          },
+          "nonce": {
+            "type": "string",
+            "contentEncoding": "base64",
+            "description": "Nonce 12 byte (96 bit)."
+          },
+          "authentication_tag": {
+            "type": "string",
+            "contentEncoding": "base64",
+            "description": "Thẻ xác thực 16 byte, tách riêng khỏi bản mã."
+          },
+          "aad": {
+            "type": "string",
+            "description": "JSON UTF-8 chuẩn hóa với thứ tự trường cố định; xem architecture.md."
+          },
+          "wrapped_keys": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Grant"
+            }
+          }
+        },
+        "required": [
+          "package_version",
+          "file_id",
+          "original_filename",
+          "mime_type",
+          "original_size",
+          "encrypted_size",
+          "algorithm",
+          "nonce",
+          "authentication_tag",
+          "aad",
+          "wrapped_keys"
+        ]
+      }
+    }
+  }
+}
