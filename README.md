@@ -4,6 +4,8 @@
 
 Tài liệu cho người dùng: **[Hướng dẫn sử dụng chi tiết bằng tiếng Việt](docs/huong_dan_su_dung.md)**.
 
+Sơ đồ chức năng theo vai trò: **[Use Case SecureVault](docs/use_case.md)**.
+
 Đồ án **Xây dựng và đánh giá giải pháp bảo vệ tệp tin khi lưu trữ và truyền tải bằng mã hóa lai AES-GCM và RSA-OAEP**. Ứng dụng chạy local trên Windows, có backend Flask/SQLite, frontend React/TypeScript và Web Crypto thật. Không cần cloud trả phí hoặc Docker.
 
 ## Chạy nhanh trên Windows
