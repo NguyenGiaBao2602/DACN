@@ -69,25 +69,34 @@ try {
 
 $taskLogs = Join-Path $taskRoot 'runtime\logs'
 New-Item -ItemType Directory -Force -Path $taskLogs | Out-Null
-$taskBackend = Start-Process -FilePath $taskPython -ArgumentList 'backend/run.py' `
-    -WorkingDirectory $taskRoot -WindowStyle Hidden -PassThru `
-    -RedirectStandardOutput (Join-Path $taskLogs 'lan-backend.out.log') `
-    -RedirectStandardError (Join-Path $taskLogs 'lan-backend.err.log')
-$taskClientArgs = @(
-    'tools/serve_client.py', '--host', $HostAddress, '--port', '5173',
-    '--cert', $taskCert, '--key', $taskKey, '--api-origin', $taskApiOrigin
-)
-$taskClient = Start-Process -FilePath $taskPython -ArgumentList $taskClientArgs `
-    -WorkingDirectory $taskRoot -WindowStyle Hidden -PassThru `
-    -RedirectStandardOutput (Join-Path $taskLogs 'lan-client.out.log') `
-    -RedirectStandardError (Join-Path $taskLogs 'lan-client.err.log')
-$taskProcesses = @{
-    backend = @{ id = $taskBackend.Id; started = $taskBackend.StartTime.ToUniversalTime().ToString('o') }
-    client = @{ id = $taskClient.Id; started = $taskClient.StartTime.ToUniversalTime().ToString('o') }
+$taskBackend = $null
+$taskClient = $null
+try {
+    $taskBackend = Start-Process -FilePath $taskPython -ArgumentList 'backend/run.py' `
+        -WorkingDirectory $taskRoot -WindowStyle Hidden -PassThru `
+        -RedirectStandardOutput (Join-Path $taskLogs 'lan-backend.out.log') `
+        -RedirectStandardError (Join-Path $taskLogs 'lan-backend.err.log')
+    $taskClientArgs = @(
+        'tools/serve_client.py', '--host', $HostAddress, '--port', '5173',
+        '--cert', ('"{0}"' -f $taskCert), '--key', ('"{0}"' -f $taskKey),
+        '--api-origin', $taskApiOrigin
+    )
+    $taskClient = Start-Process -FilePath $taskPython -ArgumentList $taskClientArgs `
+        -WorkingDirectory $taskRoot -WindowStyle Hidden -PassThru `
+        -RedirectStandardOutput (Join-Path $taskLogs 'lan-client.out.log') `
+        -RedirectStandardError (Join-Path $taskLogs 'lan-client.err.log')
+    $taskProcesses = @{
+        backend = @{ id = $taskBackend.Id; started = $taskBackend.StartTime.ToUniversalTime().ToString('o') }
+        client = @{ id = $taskClient.Id; started = $taskClient.StartTime.ToUniversalTime().ToString('o') }
+    }
+    $taskRuntime = Join-Path $taskRoot 'runtime'
+    New-Item -ItemType Directory -Force -Path $taskRuntime | Out-Null
+    $taskProcesses | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $taskRuntime 'processes.json') -Encoding UTF8
+} catch {
+    if ($taskClient) { Stop-Process -Id $taskClient.Id -ErrorAction SilentlyContinue }
+    if ($taskBackend) { Stop-Process -Id $taskBackend.Id -ErrorAction SilentlyContinue }
+    throw
 }
-$taskRuntime = Join-Path $taskRoot 'runtime'
-New-Item -ItemType Directory -Force -Path $taskRuntime | Out-Null
-$taskProcesses | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $taskRuntime 'processes.json') -Encoding UTF8
 
 $taskReady = $false
 for ($taskAttempt = 0; $taskAttempt -lt 30; $taskAttempt++) {

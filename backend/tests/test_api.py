@@ -6,7 +6,7 @@ import copy
 import pytest
 from pathlib import Path
 from sqlalchemy import select
-from app.models import db, PublicKey, AuditLog, BenchmarkRun
+from app.models import db, PublicKey, AuditLog, BenchmarkRun, User
 from app.validation import MAX_FILE, canonical_aad
 from crypto_core import decode, decrypt, public_pem, fingerprint, OAEP, encode
 from conftest import signin, PASSWORD
@@ -23,6 +23,28 @@ def test_unauthenticated_upload_rejected(app):
     assert app.test_client().post('/api/files/upload').status_code == 401
 
 
+def test_recipient_lookup_resolves_username_to_active_public_key(prepared):
+    response = prepared['alice'].get('/api/users/bob/recipient')
+    assert response.status_code == 200
+    assert response.json['recipient']['username'] == 'bob'
+    assert response.json['recipient']['key']['user_id'] == 2
+    assert response.json['recipient']['key']['status'] == 'active'
+    assert prepared['alice'].get('/api/users/missing/recipient').status_code == 404
+
+
+def test_recipient_lookup_hides_accounts_without_active_key(app, prepared):
+    with app.app_context():
+        db.session.scalar(select(PublicKey).where(PublicKey.user_id == 2)).status = 'retired'
+        db.session.commit()
+    assert prepared['alice'].get('/api/users/bob/recipient').status_code == 404
+
+
+def test_user_directory_does_not_disclose_public_keys(prepared):
+    response = prepared['alice'].get('/api/users')
+    assert response.status_code == 200
+    assert all('key' not in user for user in response.json['users'])
+
+
 def test_alice_bob_full_workflow(prepared, rsa_keys):
     response = upload(prepared)
     assert response.status_code == 201, response.json
@@ -30,7 +52,8 @@ def test_alice_bob_full_workflow(prepared, rsa_keys):
     received = prepared['bob'].get(f'/api/files/{fid}/download')
     assert received.status_code == 200
     assert len(received.json['wrapped_keys']) == 1
-    assert received.json['wrapped_keys'][0]['user_id'] == 2
+    assert set(received.json['wrapped_keys'][0]) == {'wrapped_key'}
+    assert not {'user_id', 'public_key_id', 'fingerprint', 'created_at', 'encrypted_size'} & set(received.json)
     assert decrypt(received.json, rsa_keys[1]) == prepared['original']
 
 
@@ -202,7 +225,7 @@ def test_rotation_old_data_survives_and_stale_upload_rejected(prepared,rsa_keys)
     assert response.status_code==201 and response.json['key']['key_version']==2
     old=prepared['bob'].get(f'/api/files/{fid}/download').json
     assert decrypt(old,rsa_keys[1])==prepared['original']
-    with pytest.raises(StopIteration):
+    with pytest.raises(ValueError, match='No wrapped key matches'):
         decrypt(old,rsa_keys[2])
     p=copy.deepcopy(prepared['package']);p['file_id']=str(uuid.uuid4());p['aad']=canonical_aad(p)
     assert upload(prepared,p).status_code==400

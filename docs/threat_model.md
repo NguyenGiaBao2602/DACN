@@ -12,7 +12,7 @@ Nội dung gốc, AES session keys, RSA private keys và passphrase được x�
 | Sửa ciphertext/tag/AAD | GCM 128-bit tag; AAD compact, trường cố định | KB2 + pytest + browser E2E |
 | Truy cập chéo tài khoản/IDOR | Kiểm tra ACL trong mọi endpoint file | KB3; Mallory 403; admin cũng không bypass |
 | Dùng khóa không phù hợp | RSA-OAEP SHA-256/MGF1-SHA256 | KB4; không xuất plaintext |
-| Thay public key tại server | So sánh SHA-256 SPKI qua kênh độc lập trước gửi/chia sẻ | UI fingerprint gate; kiểm tra PEM và fingerprint |
+| Backend phân phối sai public key theo username | Backend chỉ trả khóa đang hoạt động gắn với tài khoản; API kiểm tra lại user/key/status lúc upload/share | API recipient lookup và grant validation; không bảo vệ khi chính backend bị xâm nhập |
 | Mất file private key | PBES2/PBKDF2-HMAC-SHA256 600k + AES256-CBC | Import/export PKCS8 hai chiều |
 | CSRF/session hijack | HttpOnly, Secure ở HTTPS, SameSite=Lax, CSRF token và origin whitelist, session_version, TTL 2 giờ | Integration tests |
 | Brute force/DoS | Argon2id; giới hạn login theo account+IP và IP; API rate limit; quota 500 MiB/user; upload 50 MiB | Tests + cấu hình backend |
@@ -21,6 +21,7 @@ Nội dung gốc, AES session keys, RSA private keys và passphrase được x�
 ## Giới hạn thực tế
 
 - Không có chữ ký số xác thực người gửi. Ai có public key đều có thể tạo một gói mã hóa mới; GCM và encrypted-manifest hash không chứng minh nguồn gốc. Server bị kiểm soát hoàn toàn có thể thay toàn bộ gói. Dùng hash/chữ ký qua kênh tin cậy nếu cần xác thực nguồn gốc.
+- Recipient lookup theo username tin cậy backend phân phối đúng public key đã gắn với tài khoản. Username và khóa hoạt động được tra cứu/kiểm tra ở server nhưng không xác minh độc lập người đang dùng username hoặc fingerprint khóa; backend bị xâm nhập có thể thay khóa trả về. Muốn chống rủi ro này cần xác minh fingerprint qua kênh độc lập.
 - Metadata không được che giấu; traffic analysis, availability và ransomware trên host không nằm trong phạm vi bảo vệ nội dung của giải pháp.
 - Server không thể kiểm tra rằng byte upload thực sự là ciphertext hợp lệ khi không có khóa. Client đáng tin cậy và kiểm thử luồng mã hóa là điều kiện cần; API chỉ kiểm tra cấu trúc.
 - JavaScript bị thay thế, XSS trên trusted client hoặc extension độc hại có thể đọc khóa/cleartext. Vì vậy client được phục vụ độc lập với VM2. Build phân phối phải được kiểm tra ngoài kênh server lưu trữ.

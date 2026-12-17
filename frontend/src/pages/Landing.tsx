@@ -143,8 +143,8 @@ export default function Landing() {
             [
               ScanLine,
               "01",
-              "Xác minh người nhận",
-              "Đối chiếu dấu vân tay khóa công khai với người nhận qua kênh tin cậy, độc lập với máy chủ.",
+              "Tra cứu người nhận",
+              "Nhập username; backend tìm tài khoản và khóa công khai đang hoạt động đã đăng ký.",
             ],
             [
               LockKeyhole,

@@ -19,7 +19,7 @@ export function Architecture({ compact = false }: { compact?: boolean }) {
         <p>
           Sinh khóa AES ngẫu nhiên
           <br />
-          Mã hóa tại máy · xác minh dấu vân tay khóa
+          Mã hóa tại máy · chọn người nhận bằng username
         </p>
         <span className="arch-label">
           <ShieldCheck size={13} /> Bản rõ chỉ ở phía máy khách
@@ -39,9 +39,9 @@ export function Architecture({ compact = false }: { compact?: boolean }) {
         <h3>Kho tệp mã hóa</h3>
         <code>192.168.56.12</code>
         <p>
-          Flask API · kiểm soát truy cập
+          Flask API · tra cứu username / khóa hoạt động
           <br />
-          SQLite · chỉ lưu bản mã
+          SQLite · kiểm soát quyền và lưu bản mã
         </p>
         <span className="arch-label">
           <LockKeyhole size={13} /> Không giữ khóa giải mã tệp

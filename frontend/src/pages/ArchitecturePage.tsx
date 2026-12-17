@@ -70,7 +70,8 @@ export default function ArchitecturePage() {
                 <h4>Bọc khóa phiên AES</h4>
                 <p>
                   Dùng RSA-3072 với OAEP, SHA-256 và MGF1-SHA256. Trước đó cần
-                  xác minh dấu vân tay khóa người nhận qua kênh độc lập.
+                  nhập username; backend tra cứu khóa công khai đang hoạt động
+                  đã gắn với tài khoản đó.
                 </p>
               </div>
             </li>
@@ -160,11 +161,11 @@ export default function ArchitecturePage() {
           </div>
           <div>
             <KeyRound />
-            <h4>Chủ động xác minh khóa</h4>
+            <h4>Tin cậy backend phân phối khóa</h4>
             <p>
-              Dấu vân tay khóa phải được đối chiếu qua kênh độc lập. Đăng nhập
-              thành công không chứng minh khóa công khai do máy chủ cung cấp
-              đúng là của người nhận.
+              Luồng username không xác minh fingerprint qua kênh độc lập.
+              Backend bị xâm nhập có thể trả về khóa không thuộc người nhận;
+              chỉ dùng khi tin cậy máy chủ và dữ liệu đăng ký khóa.
             </p>
           </div>
           <div>

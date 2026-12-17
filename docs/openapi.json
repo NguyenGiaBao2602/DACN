@@ -441,7 +441,7 @@
     },
     "/api/users": {
       "get": {
-        "summary": "Liệt kê người dùng và khóa công khai hiện hành",
+        "summary": "Liệt kê thông tin tài khoản đang hoạt động",
         "operationId": "get_api_users_8",
         "tags": [
           "users"
@@ -473,10 +473,54 @@
         }
       }
     },
+    "/api/users/{username}/recipient": {
+      "get": {
+        "summary": "Tra cứu người nhận và khóa công khai theo username",
+        "operationId": "get_api_user_recipient_9",
+        "tags": [
+          "users"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trả kết quả JSON thành công."
+          },
+          "400": {
+            "description": "Dữ liệu yêu cầu không hợp lệ."
+          },
+          "401": {
+            "description": "Cần đăng nhập để tiếp tục."
+          },
+          "403": {
+            "description": "Bị từ chối do quyền truy cập, mã chống CSRF hoặc nguồn yêu cầu không hợp lệ."
+          },
+          "404": {
+            "description": "Không tìm thấy tài nguyên."
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất yêu cầu."
+          }
+        },
+        "parameters": [
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
     "/api/keys/rotate": {
       "post": {
         "summary": "Đăng ký hoặc xoay khóa công khai",
-        "operationId": "post_api_register_key_9",
+        "operationId": "post_api_register_key_10",
         "tags": [
           "keys"
         ],
@@ -539,7 +583,7 @@
     "/api/keys/public": {
       "post": {
         "summary": "Đăng ký hoặc xoay khóa công khai",
-        "operationId": "post_api_register_key_10",
+        "operationId": "post_api_register_key_11",
         "tags": [
           "keys"
         ],
@@ -603,7 +647,7 @@
     "/api/keys/me": {
       "get": {
         "summary": "Xem lịch sử khóa công khai của tài khoản",
-        "operationId": "get_api_my_keys_11",
+        "operationId": "get_api_my_keys_12",
         "tags": [
           "keys"
         ],
@@ -637,7 +681,7 @@
     "/api/keys/users/{user_id}": {
       "get": {
         "summary": "Xem khóa công khai của người dùng",
-        "operationId": "get_api_user_keys_12",
+        "operationId": "get_api_user_keys_13",
         "tags": [
           "keys"
         ],
@@ -681,7 +725,7 @@
     "/api/keys/fingerprint/{key_id}": {
       "get": {
         "summary": "Xem dấu vân tay khóa công khai",
-        "operationId": "get_api_key_fingerprint_13",
+        "operationId": "get_api_key_fingerprint_14",
         "tags": [
           "keys"
         ],
@@ -722,10 +766,97 @@
         ]
       }
     },
+    "/api/keys/private-vault": {
+      "get": {
+        "summary": "get private key vault",
+        "operationId": "get_api_get_private_key_vault_15",
+        "tags": [
+          "keys"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trả kết quả JSON thành công."
+          },
+          "400": {
+            "description": "Dữ liệu yêu cầu không hợp lệ."
+          },
+          "401": {
+            "description": "Cần đăng nhập để tiếp tục."
+          },
+          "403": {
+            "description": "Bị từ chối do quyền truy cập, mã chống CSRF hoặc nguồn yêu cầu không hợp lệ."
+          },
+          "404": {
+            "description": "Không tìm thấy tài nguyên."
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất yêu cầu."
+          }
+        }
+      },
+      "put": {
+        "summary": "put private key vault",
+        "operationId": "put_api_put_private_key_vault_16",
+        "tags": [
+          "keys"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trả kết quả JSON thành công."
+          },
+          "400": {
+            "description": "Dữ liệu yêu cầu không hợp lệ."
+          },
+          "401": {
+            "description": "Cần đăng nhập để tiếp tục."
+          },
+          "403": {
+            "description": "Bị từ chối do quyền truy cập, mã chống CSRF hoặc nguồn yêu cầu không hợp lệ."
+          },
+          "404": {
+            "description": "Không tìm thấy tài nguyên."
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất yêu cầu."
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Lấy từ GET /api/auth/csrf; dùng mã mới do API trả về sau đăng nhập."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/files/upload": {
       "post": {
         "summary": "Tải bản mã và khóa phiên đã bọc lên",
-        "operationId": "post_api_upload_14",
+        "operationId": "post_api_upload_16",
         "tags": [
           "files"
         ],
@@ -801,7 +932,7 @@
     "/api/files": {
       "get": {
         "summary": "Liệt kê tệp thuộc phạm vi truy cập",
-        "operationId": "get_api_files_15",
+        "operationId": "get_api_files_17",
         "tags": [
           "files"
         ],
@@ -835,7 +966,7 @@
     "/api/files/{file_id}": {
       "get": {
         "summary": "Xem siêu dữ liệu tệp",
-        "operationId": "get_api_detail_16",
+        "operationId": "get_api_detail_18",
         "tags": [
           "files"
         ],
@@ -877,7 +1008,7 @@
       },
       "delete": {
         "summary": "Xóa bản mã do tài khoản sở hữu",
-        "operationId": "delete_api_delete_18",
+        "operationId": "delete_api_delete_20",
         "tags": [
           "files"
         ],
@@ -930,7 +1061,7 @@
     "/api/files/{file_id}/download": {
       "get": {
         "summary": "Tải gói bản mã dành cho người dùng hiện tại",
-        "operationId": "get_api_download_17",
+        "operationId": "get_api_download_19",
         "tags": [
           "files"
         ],
@@ -941,11 +1072,11 @@
         ],
         "responses": {
           "200": {
-            "description": "Gói bản mã chỉ kèm khóa phiên đã bọc dành cho người dùng hiện tại.",
+            "description": "Encrypted package with current user wrapped keys only; grant identifiers and nonessential timestamps/sizes omitted",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/VaultPackage"
+                  "$ref": "#/components/schemas/DownloadedVaultPackage"
                 }
               }
             }
@@ -981,7 +1112,7 @@
     "/api/files/{file_id}/share": {
       "post": {
         "summary": "Chia sẻ bằng khóa phiên đã bọc lại tại máy khách",
-        "operationId": "post_api_share_18",
+        "operationId": "post_api_share_20",
         "tags": [
           "files"
         ],
@@ -1057,7 +1188,7 @@
     "/api/files/{file_id}/revoke": {
       "post": {
         "summary": "Thu hồi quyền tải tiếp của người nhận",
-        "operationId": "post_api_revoke_19",
+        "operationId": "post_api_revoke_21",
         "tags": [
           "files"
         ],
@@ -1128,7 +1259,7 @@
     "/api/files/{file_id}/activity": {
       "get": {
         "summary": "Xem hoạt động liên quan đến tệp",
-        "operationId": "get_api_file_activity_20",
+        "operationId": "get_api_file_activity_22",
         "tags": [
           "files"
         ],
@@ -1172,7 +1303,7 @@
     "/api/files/{file_id}/events": {
       "post": {
         "summary": "Lưu sự kiện giải mã do máy khách báo cáo",
-        "operationId": "post_api_file_event_21",
+        "operationId": "post_api_file_event_23",
         "tags": [
           "files"
         ],
@@ -1247,7 +1378,7 @@
     "/api/security/events": {
       "get": {
         "summary": "Tra cứu hoặc xuất nhật ký kiểm toán",
-        "operationId": "get_api_logs_22",
+        "operationId": "get_api_logs_24",
         "tags": [
           "security"
         ],
@@ -1281,7 +1412,7 @@
     "/api/security/audit-logs": {
       "get": {
         "summary": "Tra cứu hoặc xuất nhật ký kiểm toán",
-        "operationId": "get_api_logs_23",
+        "operationId": "get_api_logs_25",
         "tags": [
           "security"
         ],
@@ -1315,7 +1446,7 @@
     "/api/dashboard/charts": {
       "get": {
         "summary": "Tổng hợp số liệu từ cơ sở dữ liệu",
-        "operationId": "get_api_dashboard_24",
+        "operationId": "get_api_dashboard_26",
         "tags": [
           "dashboard"
         ],
@@ -1349,7 +1480,7 @@
     "/api/dashboard/storage": {
       "get": {
         "summary": "Tổng hợp số liệu từ cơ sở dữ liệu",
-        "operationId": "get_api_dashboard_25",
+        "operationId": "get_api_dashboard_27",
         "tags": [
           "dashboard"
         ],
@@ -1383,7 +1514,7 @@
     "/api/dashboard/activity": {
       "get": {
         "summary": "Tổng hợp số liệu từ cơ sở dữ liệu",
-        "operationId": "get_api_dashboard_26",
+        "operationId": "get_api_dashboard_28",
         "tags": [
           "dashboard"
         ],
@@ -1417,7 +1548,7 @@
     "/api/dashboard/overview": {
       "get": {
         "summary": "Tổng hợp số liệu từ cơ sở dữ liệu",
-        "operationId": "get_api_dashboard_27",
+        "operationId": "get_api_dashboard_29",
         "tags": [
           "dashboard"
         ],
@@ -1451,7 +1582,7 @@
     "/api/security/scenarios/{code}/run": {
       "post": {
         "summary": "Chạy kiểm tra quyền hoặc lưu bằng chứng thử nghiệm",
-        "operationId": "post_api_scenario_record_28",
+        "operationId": "post_api_scenario_record_30",
         "tags": [
           "security"
         ],
@@ -1514,7 +1645,7 @@
     "/api/security/scenarios/{code}/results": {
       "get": {
         "summary": "Xem lịch sử kết quả thử nghiệm",
-        "operationId": "get_api_scenario_results_29",
+        "operationId": "get_api_scenario_results_31",
         "tags": [
           "security"
         ],
@@ -1558,7 +1689,7 @@
     "/api/benchmarks": {
       "get": {
         "summary": "Liệt kê kết quả đo hiệu năng",
-        "operationId": "get_api_benchmarks_30",
+        "operationId": "get_api_benchmarks_32",
         "tags": [
           "benchmarks"
         ],
@@ -1592,7 +1723,7 @@
     "/api/benchmarks/{run_id}": {
       "get": {
         "summary": "Xem chi tiết lượt đo",
-        "operationId": "get_api_benchmark_detail_31",
+        "operationId": "get_api_benchmark_detail_33",
         "tags": [
           "benchmarks"
         ],
@@ -1636,7 +1767,7 @@
     "/api/benchmarks/run": {
       "post": {
         "summary": "Lưu đợt đo Web Crypto do quản trị viên gửi lên",
-        "operationId": "post_api_benchmark_record_32",
+        "operationId": "post_api_benchmark_record_34",
         "tags": [
           "benchmarks"
         ],
@@ -1705,7 +1836,7 @@
     "/api/benchmarks/export": {
       "get": {
         "summary": "Xuất kết quả đo hiệu năng thành CSV",
-        "operationId": "get_api_benchmark_export_33",
+        "operationId": "get_api_benchmark_export_35",
         "tags": [
           "benchmarks"
         ],
@@ -1773,6 +1904,20 @@
           "wrapped_key"
         ]
       },
+      "DownloadedGrant": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "wrapped_key": {
+            "type": "string",
+            "contentEncoding": "base64",
+            "description": "Khóa đã bọc RSA-OAEP dài 384 byte."
+          }
+        },
+        "required": [
+          "wrapped_key"
+        ]
+      },
       "VaultPackage": {
         "type": "object",
         "properties": {
@@ -1837,6 +1982,70 @@
           "mime_type",
           "original_size",
           "encrypted_size",
+          "algorithm",
+          "nonce",
+          "authentication_tag",
+          "aad",
+          "ciphertext",
+          "wrapped_keys"
+        ]
+      },
+      "DownloadedVaultPackage": {
+        "type": "object",
+        "properties": {
+          "package_version": {
+            "const": 1
+          },
+          "file_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "original_filename": {
+            "type": "string",
+            "maxLength": 240
+          },
+          "mime_type": {
+            "type": "string"
+          },
+          "original_size": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 52428800
+          },
+          "algorithm": {
+            "const": "AES-256-GCM+RSA-OAEP-SHA256"
+          },
+          "nonce": {
+            "type": "string",
+            "contentEncoding": "base64",
+            "description": "Nonce 12 byte (96 bit)."
+          },
+          "authentication_tag": {
+            "type": "string",
+            "contentEncoding": "base64",
+            "description": "Thẻ xác thực 16 byte, tách riêng khỏi bản mã."
+          },
+          "aad": {
+            "type": "string",
+            "description": "JSON UTF-8 chuẩn hóa với thứ tự trường cố định; xem architecture.md."
+          },
+          "ciphertext": {
+            "type": "string",
+            "contentEncoding": "base64"
+          },
+          "wrapped_keys": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DownloadedGrant"
+            }
+          }
+        },
+        "required": [
+          "package_version",
+          "file_id",
+          "original_filename",
+          "mime_type",
+          "original_size",
           "algorithm",
           "nonce",
           "authentication_tag",

@@ -63,8 +63,8 @@ Nút Demo trên màn hình login chỉ điền form; vẫn thực hiện authent
 
 - Landing page với vault minh họa CSS, responsive, dark/light, page transitions, counters dựa dữ liệu thật, reduced-motion, loading/empty/error/toast/dialog.
 - Đăng ký, đăng nhập, logout, đổi password, sửa profile; password Argon2id, CSRF + origin whitelist, HttpOnly session cookie, TTL 2 giờ và invalidation bằng session_version. Secure cookie ở HTTPS.
-- RSA-3072 generate/import/export tại client, encrypted PKCS8 PBES2/PBKDF2-HMAC-SHA256 600k/AES256-CBC, public SPKI fingerprint SHA-256, version/rotation/history, public fingerprint pins theo user trên thiết bị.
-- Kéo/thả tệp ≤50 MiB, xác minh recipient fingerprint ngoài server, AES-256-GCM tại browser, OAEP wrapping riêng từng recipient; XHR upload phần trăm byte thật và trạng thái giai đoạn thật. Nếu khóa Alice đã unlock và khớp public key của Alice, client giữ một wrapped copy cho Alice.
+- RSA-3072 generate/import/export tại client, encrypted PKCS8 PBES2/PBKDF2-HMAC-SHA256 600k/AES256-CBC, public SPKI fingerprint SHA-256, version/rotation/history.
+- Kéo/thả tệp ≤50 MiB, chọn người nhận bằng username và backend tra cứu khóa công khai đang hoạt động; AES-256-GCM tại browser, OAEP wrapping riêng từng recipient; XHR upload phần trăm byte thật và trạng thái giai đoạn thật. Luồng này tin cậy backend phân phối đúng khóa, không xác minh khóa qua kênh độc lập. Nếu khóa Alice đã unlock và khớp public key của Alice, client giữ một wrapped copy cho Alice.
 - File list/card view, search/sort/filter/pagination, metadata, package download, decrypt/download local, optional trusted original hash, client rewrapping để share, owner revoke/delete, activity history.
 - Dashboard tổng hợp SQL thật, upload trends, file type distribution, audit timeline; audit filter theo user/date/action/result, CSV/JSON và security operation counts. User xem audit của mình, admin xem audit toàn hệ thống.
 - KB1–KB4 với fixture riêng, Pass/Fail từ phép thử, JSON evidence có nguồn rõ ràng; API ACL probe chạy trong subprocess/database tách biệt.
@@ -82,7 +82,7 @@ backend/
   acl_probe.py         Worker KB3 không xử lý khóa mã hóa tệp
   requirements*.txt    Dependency ranges và lockfile thực nghiệm
 frontend/
-  src/components/      Shared UI, fingerprint gate, architecture
+  src/components/      Shared UI, architecture
   src/contexts/        Auth, client key session, preferences, notifications
   src/crypto/          Web Crypto + standard PKCS8 ASN.1 encoding
   src/layouts/         Sidebar/topbar/main workspace
@@ -103,10 +103,11 @@ artifacts/             Real test reports, screenshots, benchmark/evidence (gitig
 
 ```mermaid
 flowchart LR
-  A[VM1 .11 Sender\nTrusted React + Web Crypto] -->|HTTPS ciphertext + wrapped keys| S[VM2 .12\nFlask + SQLite + ciphertext]
+  A[VM1 .11 Sender\nTrusted React + Web Crypto] -->|HTTPS username lookup| S[VM2 .12\nFlask + SQLite + ciphertext]
+  S -->|Active public key for username| A
+  A -->|HTTPS ciphertext + wrapped keys| S
   S -->|HTTPS package + recipient wrapped key| B[VM3 .13 Receiver\nIndependent trusted client]
   B -->|Public SPKI only| S
-  A -. Compare fingerprint out of band .-> B
 ```
 
 VM2 không phục vụ JavaScript xử lý private key cho VM1/VM3. Local dùng Vite proxy để cùng origin; lab build client với API origin rõ ràng, phục vụ từ HTTPS server độc lập trên VM1/VM3. Hướng dẫn: [VM1](deployment/vm1/README.md), [VM2](deployment/vm2/README.md), [VM3](deployment/vm3/README.md), [TLS](deployment/tls/README.md).

@@ -53,11 +53,11 @@ Mã khôi phục được hiển thị một lần khi tạo khóa hoặc đổi
 
 ## 4. Alice gửi tệp cho Bob
 
-1. Bob mở khóa đúng khóa bí mật trong **Quản lý khóa**, chọn **Hiển thị QR** và đưa mã cho Alice qua kênh độc lập (ví dụ hiển thị trực tiếp trên thiết bị của Bob). Trong thực nghiệm cục bộ, có thể dùng `client-data/bob/fingerprint.txt` để mô phỏng dấu vân tay nhận độc lập.
+1. Bob đăng ký khóa công khai đang hoạt động trong **Quản lý khóa**. Alice cần biết username của Bob.
 2. Alice đăng nhập. Nếu muốn tự giải mã lại tệp mình gửi, Alice cần mở khóa bí mật khớp với khóa công khai hiện hành của mình trước khi tải lên.
 3. Mở **Mã hóa và tải lên**, kéo/thả hoặc bấm **Chọn tệp từ thiết bị**. Giới hạn mỗi tệp là **50 MiB = 52.428.800 byte**.
-4. Chọn Bob trong ô **Người nhận**. Chỉ người có khóa công khai đang hoạt động mới xuất hiện trong danh sách này.
-5. Quét QR bằng camera hoặc chọn ảnh QR do Bob cung cấp; có thể nhập dấu vân tay thủ công làm phương án dự phòng. Xác nhận đã nhận mã qua kênh độc lập rồi bấm **Xác minh dấu vân tay khóa**. Không sao chép giá trị từ cùng trang chọn người nhận.
+4. Nhập username Bob vào trường **Username người nhận**. Backend tra cứu tài khoản và khóa công khai đang hoạt động; giao diện hiển thị tên tài khoản được tìm thấy.
+5. Bấm **Mã hóa và tải lên**. Backend kiểm tra lại liên kết tài khoản/khóa lúc nhận upload. Lưu ý: không có đối chiếu fingerprint độc lập; cách này tin cậy backend phân phối đúng khóa.
 6. Bấm **Mã hóa và tải lên**. Trình duyệt tính giá trị băm, sinh khóa AES mới, mã hóa nội dung, bọc khóa AES bằng RSA-OAEP rồi mới truyền bản mã.
 7. Chờ trạng thái **Đã mã hóa và lưu trữ thành công**. Kết quả hiển thị kích thước, thời gian xử lý, người nhận, thuật toán và mã định danh tệp.
 
@@ -77,7 +77,7 @@ Nút **Tải gói bản mã** lưu tệp `.svault`, vẫn ở dạng mã hóa. N
 
 ## 6. Chia sẻ lại, thu hồi và xóa
 
-- **Chia sẻ lại:** mở đúng khóa, vào thẻ **Chia sẻ**, chọn người nhận mới, xác minh dấu vân tay rồi bấm **Bọc lại khóa và chia sẻ**. Máy khách bọc lại cùng khóa AES cho người nhận mới; không gửi khóa AES dạng rõ lên API.
+- **Chia sẻ lại:** mở đúng khóa, vào thẻ **Chia sẻ**, nhập username người nhận mới rồi bấm **Bọc lại khóa và chia sẻ**. Backend tra cứu khóa đang hoạt động; máy khách bọc lại cùng khóa AES cho người nhận mới, không gửi khóa AES dạng rõ lên API. Luồng này tin cậy backend phân phối đúng khóa.
 - **Thu hồi:** chủ sở hữu vào danh sách người nhận trong Chi tiết tệp rồi bấm **Thu hồi quyền tải tiếp**. Yêu cầu tải tiếp theo từ người bị thu hồi nhận HTTP 403.
 - **Xóa:** chỉ chủ sở hữu được xóa. Đọc thông báo và xác nhận **Xác nhận xóa bản trên máy chủ** để xóa bản mã lưu tại máy chủ.
 
@@ -103,8 +103,8 @@ Số thập phân dùng dấu phẩy theo quy ước tiếng Việt. Ngày giờ
 
 | Hiện tượng | Cách xử lý |
 |---|---|
-| Không có người nhận cần tìm | Người nhận cần tạo và đăng ký khóa công khai đang hoạt động |
-| Nút tải lên chưa bật | Chọn tệp, chọn người nhận và hoàn tất đối chiếu dấu vân tay qua kênh độc lập |
+| Không tìm thấy username người nhận | Kiểm tra username; người nhận cần có tài khoản hoạt động và khóa công khai hoạt động |
+| Nút tải lên chưa bật | Chọn tệp, nhập username hợp lệ và chờ backend tra cứu được khóa công khai đang hoạt động |
 | Không mở được khóa | Kiểm tra đúng tệp khóa PKCS#8, mật khẩu bảo vệ khóa và phiên bản; không dùng mật khẩu đăng nhập thay cho mật khẩu khóa |
 | Đã mở khóa nhưng không giải mã được tệp cũ | Dùng khóa bí mật cũ gắn với dấu vân tay của khóa đã bọc cho tệp đó |
 | GCM hoặc SHA-256 báo lỗi | Không dùng tệp lỗi làm dữ liệu hợp lệ; kiểm tra lại nguồn gói, khóa và giá trị băm đối chiếu |

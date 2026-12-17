@@ -92,7 +92,7 @@ Nhiệm vụ:
 
 - Đăng nhập.
 - Xem danh sách người nhận.
-- Xác minh fingerprint khóa công khai người nhận.
+- Tra cứu người nhận và khóa công khai đang hoạt động bằng username qua backend.
 - Chọn và tải tệp từ máy cá nhân.
 - Sinh khóa AES ngẫu nhiên.
 - Mã hóa nội dung tệp bằng AES-256-GCM.
@@ -331,9 +331,8 @@ Chức năng:
 - Hiển thị tên, kích thước, định dạng.
 - Kiểm tra giới hạn 50 MB.
 - Chọn người nhận.
-- Hiển thị thông tin khóa công khai.
-- Hiển thị fingerprint RSA.
-- Bắt buộc xác minh fingerprint qua kênh tin cậy trước khi gửi lần đầu hoặc khi khóa thay đổi.
+- Hiển thị thông tin tài khoản được backend tra cứu từ username.
+- Chọn người nhận bằng username; backend tra cứu tài khoản và khóa công khai đang hoạt động, đồng thời kiểm tra lại liên kết user/key khi upload hoặc share. Luồng này tin cậy backend phân phối đúng khóa, không xác minh fingerprint qua kênh độc lập.
 - Cho phép hủy trước khi gửi.
 - Mã hóa bằng AES-GCM tại client.
 - Bọc khóa AES bằng RSA-OAEP.
@@ -621,6 +620,11 @@ Các nhóm endpoint:
 - GET /api/auth/me
 - PUT /api/auth/password
 
+### Directory
+
+- GET /api/users
+- GET /api/users/:username/recipient
+
 ### Keys
 
 - POST /api/keys/public
@@ -902,7 +906,7 @@ Không seed các kết quả benchmark chưa được đo thực tế thành s�
 
 ### Demo flow bắt buộc
 
-Alice đăng nhập → chọn tệp → xác minh khóa Bob → mã hóa → upload → Bob đăng nhập → tải bản mã → dùng khóa bí mật → giải mã → khôi phục tệp.
+Alice đăng nhập → chọn tệp → nhập username Bob → backend tra cứu khóa đang hoạt động → mã hóa → upload → Bob đăng nhập → tải bản mã → dùng khóa bí mật → giải mã → khôi phục tệp.
 
 Mallory đăng nhập → thử tải tệp không được chia sẻ → server trả HTTP 403.
 
@@ -1069,7 +1073,7 @@ Yêu cầu:
 - Không có backdoor cho admin giải mã tệp.
 - Có giới hạn dung lượng và tốc độ API.
 - Sử dụng secure random.
-- Có kiểm tra public key fingerprint.
+- Có kiểm tra nhất quán liên kết tài khoản/khóa công khai tại backend; không xác minh fingerprint qua kênh độc lập trong luồng gửi.
 - Có chính sách key management rõ ràng.
 - Không tiết lộ lỗi mật mã chi tiết cho người dùng cuối.
 - Phân biệt lỗi thân thiện trên UI và bằng chứng kỹ thuật được bảo vệ.

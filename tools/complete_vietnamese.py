@@ -19,7 +19,7 @@ backend={
  'Metadata, kích thước, AAD hoặc khóa người nhận không hợp lệ.':'Siêu dữ liệu, kích thước, AAD hoặc khóa của người nhận không hợp lệ.',
  'File ID đã tồn tại.':'Mã định danh tệp đã tồn tại.',
  'File ID đã tồn tại trên storage.':'Mã định danh tệp đã tồn tại trong kho lưu trữ.',
- 'Người nhận hoặc khóa không hợp lệ; xác minh lại fingerprint.':'Người nhận hoặc khóa không hợp lệ. Hãy xác minh lại dấu vân tay khóa.',
+ 'Người nhận hoặc khóa không hợp lệ; xác minh lại fingerprint.':'Người nhận hoặc khóa không hợp lệ. Hãy tra cứu lại username.',
  'Actor ID không hợp lệ.':'Mã định danh người thực hiện không hợp lệ.',
  'Local mode chỉ cho phép loopback. Dùng HTTPS lab mode cho VM.':'Chế độ cục bộ chỉ cho phép địa chỉ loopback. Khi chạy trên máy ảo, hãy dùng HTTPS ở chế độ thực nghiệm.',
  'HTTPS required.':'Phải sử dụng kết nối HTTPS ở chế độ này.',

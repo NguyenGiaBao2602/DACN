@@ -1,5 +1,11 @@
 import forge from "node-forge";
-import type { PublicKey, VaultPackage, Grant, Benchmark } from "../types";
+import type {
+  PublicKey,
+  VaultPackage,
+  VaultDecryptPackage,
+  Grant,
+  Benchmark,
+} from "../types";
 const enc = new TextEncoder(),
   dec = new TextDecoder();
 const subtle = () => {
@@ -500,24 +506,25 @@ export async function encryptFile(
     encryption_time_ms: performance.now() - start,
   };
 }
-export async function unwrapSession(p: VaultPackage, key: LocalKey) {
-  const g = p.wrapped_keys.find((g) => g.fingerprint === key.fingerprint);
-  if (!g)
-    throw new Error(
-      "Khóa đang mở không phù hợp. Hãy nạp đúng phiên bản khóa của tệp.",
-    );
-  try {
-    return await subtle().decrypt(
-      "RSA-OAEP",
-      key.privateKey,
-      buf(unb64(g.wrapped_key)),
-    );
-  } catch {
-    throw new Error("Không mở được khóa phiên. Không có tệp nào được xuất.");
+export async function unwrapSession(p: VaultDecryptPackage, key: LocalKey) {
+  for (const grant of p.wrapped_keys) {
+    if (grant.fingerprint && grant.fingerprint !== key.fingerprint) continue;
+    try {
+      return await subtle().decrypt(
+        "RSA-OAEP",
+        key.privateKey,
+        buf(unb64(grant.wrapped_key)),
+      );
+    } catch {
+      // Downloaded packages omit key identifiers, so try each wrapped key.
+    }
   }
+  throw new Error(
+    "Không mở được khóa phiên. Hãy nạp đúng phiên bản khóa của tệp.",
+  );
 }
 export async function decryptPackage(
-  p: VaultPackage,
+  p: VaultDecryptPackage,
   key: LocalKey,
   stage: (n: number) => void = () => {},
 ) {

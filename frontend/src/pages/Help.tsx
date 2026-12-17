@@ -28,7 +28,7 @@ const terms = [
   ],
   [
     "Dấu vân tay khóa",
-    "Giá trị SHA-256 của khóa công khai SPKI. Phải đối chiếu qua kênh độc lập để xác minh khóa của người nhận.",
+    "Giá trị SHA-256 của khóa công khai SPKI. Có thể dùng để xác minh độc lập ngoài luồng chọn người nhận bằng username.",
   ],
   [
     "Khóa phiên AES",
@@ -69,8 +69,8 @@ const faqs = [
     "Nếu muốn tự giải mã tệp mình gửi, trước khi tải lên bạn cần mở khóa bí mật khớp với khóa công khai hiện hành của chính mình. Khi đó máy khách bọc thêm một bản khóa phiên cho bạn. Quyền sở hữu tệp tự nó không thay thế khóa giải mã.",
   ],
   [
-    "Chỉ sao chép dấu vân tay trên màn hình đã đủ chưa?",
-    "Chưa đủ. Hãy quét mã QR do người nhận hiển thị trên thiết bị của họ hoặc nhận dấu vân tay qua một kênh tin cậy độc lập. Không tự sao chép giá trị trên cùng trang rồi xác minh; máy chủ bị xâm nhập có thể cung cấp cả khóa lẫn dấu vân tay giả.",
+    "Chọn người nhận bằng username có xác minh độc lập khóa không?",
+    "Không. Backend tra cứu tài khoản và khóa công khai đang hoạt động đã đăng ký. Cách này tin cậy máy chủ phân phối đúng khóa; nếu backend bị xâm nhập, kẻ tấn công có thể thay khóa. Muốn xác minh độc lập, cần đối chiếu fingerprint qua kênh riêng.",
   ],
   [
     "Thu hồi quyền có xóa được tệp đã tải của người nhận không?",
@@ -141,12 +141,11 @@ export default function Help() {
               </p>
             </li>
             <li>
-              <h4>Nhận mã xác minh qua kênh độc lập</h4>
+              <h4>Nhập username người nhận</h4>
               <p>
-                Người nhận mở khóa đúng khóa bí mật trong Quản lý khóa rồi hiển
-                thị QR. Quét QR trực tiếp từ thiết bị của người nhận; nếu không
-                dùng camera, có thể nhận ảnh QR hoặc dấu vân tay qua kênh tin cậy
-                khác. Không lấy mã từ chính trang chọn người nhận.
+                Nhập username đã đăng ký. Backend tra cứu tài khoản và khóa
+                công khai đang hoạt động rồi trả kết quả để trình duyệt mã hóa
+                khóa phiên.
               </p>
             </li>
             <li>
@@ -157,11 +156,11 @@ export default function Help() {
               </p>
             </li>
             <li>
-              <h4>Chọn tệp và xác minh người nhận</h4>
+              <h4>Chọn tệp và người nhận</h4>
               <p>
-                Vào Mã hóa và tải lên, chọn một tệp tối đa 50 MiB và chọn người
-                nhận. Quét QR người nhận cung cấp hoặc nhập dấu vân tay nhận độc
-                lập, xác nhận đã đối chiếu rồi bấm Xác minh dấu vân tay khóa.
+                Vào Mã hóa và tải lên, chọn một tệp tối đa 50 MiB và nhập
+                username người nhận. Chỉ tài khoản đang hoạt động có khóa công
+                khai đang hoạt động mới được hệ thống nhận diện.
               </p>
             </li>
             <li>
@@ -290,10 +289,6 @@ export default function Help() {
               <div>
                 <dt>Khóa bí mật của Bob</dt>
                 <dd>client-data/bob/private.encrypted.pem</dd>
-              </div>
-              <div>
-                <dt>Dấu vân tay đối chiếu của Bob</dt>
-                <dd>client-data/bob/fingerprint.txt</dd>
               </div>
             </dl>
             <button

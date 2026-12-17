@@ -72,31 +72,6 @@ async function unlock(name) {
     })
     .waitFor();
 }
-async function verify(name) {
-  const fp = (
-    await fs.readFile(
-      path.join(root, "client-data", name, "fingerprint.txt"),
-      "utf8",
-    )
-  ).trim();
-  await page.getByLabel("Dấu vân tay khóa nhận qua kênh tin cậy").fill(fp);
-  await page
-    .getByLabel(
-      "Tôi đã đối chiếu với người nhận qua kênh độc lập với máy chủ này.",
-    )
-    .check();
-  await page
-    .getByRole("button", { name: "Xác minh dấu vân tay khóa", exact: true })
-    .click();
-  await page
-    .getByText(
-      "Đã xác minh dấu vân tay khóa qua kênh độc lập cho thao tác này.",
-      {
-        exact: true,
-      },
-    )
-    .waitFor();
-}
 async function fileDetails(filename) {
   await page
     .getByRole("textbox", { name: "Tìm kiếm tệp", exact: true })
@@ -166,7 +141,7 @@ try {
     await unlock("alice");
     await page.getByText("Khớp với khóa đang mở", { exact: true }).waitFor();
   });
-  await test("Browser encrypts and uploads after fingerprint verification", async () => {
+  await test("Backend resolves recipient username before browser encryption", async () => {
     await page
       .getByRole("link", { name: "Mã hóa và tải lên", exact: true })
       .first()
@@ -174,16 +149,31 @@ try {
     await page
       .getByLabel("Chọn tệp để mã hóa")
       .setInputFiles({ name: filename, mimeType: "text/plain", buffer: plain });
+    const recipientInput = page.getByLabel("Username người nhận", {
+      exact: true,
+    });
+    assert.equal(await page.getByLabel("Chọn ảnh QR").count(), 0);
+    await recipientInput.fill("missing_user");
     await page
-      .getByLabel("Người nhận", { exact: true })
-      .selectOption({ label: "Bob Tran — bob@securevault.test" });
+      .getByRole("alert")
+      .filter({
+        hasText:
+          "Không tìm thấy người nhận đang hoạt động hoặc chưa đăng ký khóa công khai.",
+      })
+      .waitFor();
     assert.equal(
       await page
         .getByRole("button", { name: "Mã hóa và tải lên", exact: true })
         .isDisabled(),
       true,
     );
-    await verify("bob");
+    await recipientInput.fill("bob");
+    await page
+      .getByRole("status")
+      .filter({
+        hasText: "Tìm thấy Bob Tran (@bob) có khóa công khai đang hoạt động.",
+      })
+      .waitFor();
     await page
       .getByRole("button", { name: "Mã hóa và tải lên", exact: true })
       .click();
@@ -210,6 +200,11 @@ try {
       path.join(target, "browser-created.svault"),
       JSON.stringify(uploadedPackage),
     );
+    assert.deepEqual(Object.keys(uploadedPackage.wrapped_keys[0]).sort(), [
+      "wrapped_key",
+    ]);
+    assert.equal("created_at" in uploadedPackage, false);
+    assert.equal("encrypted_size" in uploadedPackage, false);
     assert.equal(JSON.stringify(uploadedPackage).includes(expected), false);
   });
   await test("Bob imports key and decrypts browser-created file with exact SHA-256", async () => {
@@ -273,9 +268,15 @@ try {
     await fileDetails(filename);
     await page.getByRole("button", { name: "Chia sẻ", exact: true }).click();
     await page
-      .getByLabel("Người nhận mới", { exact: true })
-      .selectOption({ label: "Mallory Le · mallory@securevault.test" });
-    await verify("mallory");
+      .getByLabel("Username người nhận mới", { exact: true })
+      .fill("mallory");
+    await page
+      .getByRole("status")
+      .filter({
+        hasText:
+          "Tìm thấy Mallory Le (@mallory) có khóa công khai đang hoạt động.",
+      })
+      .waitFor();
     await page
       .getByRole("button", { name: "Bọc lại khóa và chia sẻ", exact: true })
       .click();

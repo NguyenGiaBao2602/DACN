@@ -166,7 +166,23 @@ def profile():
 @login_required
 def users():
     rows = db.session.scalars(select(User).where(User.status == 'active').order_by(User.full_name)).all()
-    return jsonify(users=[dict(**u.public(), key=(k.public() if (k := db.session.scalar(select(PublicKey).where(PublicKey.user_id == u.id, PublicKey.status == 'active'))) else None)) for u in rows])
+    return jsonify(users=[u.public() for u in rows])
+
+
+@api.get('/users/<username>/recipient')
+@login_required
+@limiter.limit('60 per minute')
+def user_recipient(username):
+    username = username.lower()
+    if not re.fullmatch(r'[a-z0-9_.-]{3,40}', username):
+        abort(404, description='Không tìm thấy người nhận đang hoạt động hoặc chưa đăng ký khóa công khai.')
+    account = db.session.scalar(select(User).where(User.username == username, User.status == 'active'))
+    key = db.session.scalar(select(PublicKey).where(
+        PublicKey.user_id == account.id, PublicKey.status == 'active'
+    )) if account else None
+    if not account or not key:
+        abort(404, description='Không tìm thấy người nhận đang hoạt động hoặc chưa đăng ký khóa công khai.')
+    return jsonify(recipient=dict(**account.public(), key=key.public()))
 
 
 @api.post('/keys/public')
@@ -329,7 +345,7 @@ def validate_grants(items):
             raise ValueError('ID người nhận/khóa không hợp lệ.')
         key = db.session.get(PublicKey, item['public_key_id'])
         if not key or key.user_id != item['user_id'] or key.status != 'active' or key.fingerprint_sha256 != item['fingerprint']:
-            raise ValueError('Khóa người nhận đã thay đổi. Xác minh lại fingerprint.')
+            raise ValueError('Khóa người nhận đã thay đổi. Hãy tra cứu lại username.')
         if key.user_id in seen:
             raise ValueError('Người nhận bị trùng.')
         b64(item['wrapped_key'], 384)
@@ -412,13 +428,13 @@ def download(file_id):
     file = access(file_id)
     grants = db.session.scalars(select(FileRecipient).where(FileRecipient.file_id == file_id, FileRecipient.recipient_id == current_user.id, FileRecipient.revoked_at.is_(None))).all()
     ciphertext = (Path(current_app.config['STORAGE_DIR']) / file.storage_path).read_bytes()
-    wrapped = [dict(user_id=g.recipient_id, public_key_id=g.public_key_id, fingerprint=db.session.get(PublicKey, g.public_key_id).fingerprint_sha256, wrapped_key=g.wrapped_aes_key) for g in grants]
+    wrapped = [dict(wrapped_key=g.wrapped_aes_key) for g in grants]
     audit('file.download', file_id)
     db.session.commit()
     return jsonify(package_version=1, file_id=file_id, original_filename=file.original_filename, mime_type=file.mime_type,
-                   original_size=file.original_size, encrypted_size=file.encrypted_size, algorithm='AES-256-GCM+RSA-OAEP-SHA256',
+                   original_size=file.original_size, algorithm='AES-256-GCM+RSA-OAEP-SHA256',
                    nonce=file.nonce, authentication_tag=file.authentication_tag, aad=file.aad,
-                   ciphertext=base64.b64encode(ciphertext).decode(), wrapped_keys=wrapped, created_at=file.created_at.isoformat() + 'Z')
+                   ciphertext=base64.b64encode(ciphertext).decode(), wrapped_keys=wrapped)
 
 
 @api.delete('/files/<file_id>')
@@ -440,7 +456,9 @@ def share(file_id):
     try:
         items = validate_grants(payload().get('wrapped_keys'))
     except (ValueError, KeyError, TypeError):
-        abort(400, description='Người nhận hoặc khóa không hợp lệ. Hãy xác minh lại dấu vân tay khóa.')
+        abort(400, description='Người nhận hoặc khóa không hợp lệ. Hãy tra cứu lại username.')
+    if any(item['user_id'] == current_user.id for item in items):
+        abort(400, description='Không thể chia sẻ tệp cho chính tài khoản đang đăng nhập.')
     for item in items:
         existing = db.session.scalar(select(FileRecipient).where(FileRecipient.file_id == file_id, FileRecipient.recipient_id == item['user_id'], FileRecipient.public_key_id == item['public_key_id']))
         if existing:

@@ -37,8 +37,12 @@ import {
   Modal,
   SecurityNote,
 } from "../components/UI";
-import { Fingerprint } from "../components/Fingerprint";
-import type { VaultFile, VaultPackage, User, Log } from "../types";
+import type {
+  VaultFile,
+  VaultPackageDownload,
+  RecipientUser,
+  Log,
+} from "../types";
 export default function Files({ scope = "mine" }: { scope?: string }) {
   const { user, notify, localKey } = useVault(),
     qc = useQueryClient(),
@@ -56,8 +60,7 @@ export default function Files({ scope = "mine" }: { scope?: string }) {
       null,
     ),
     [error, setError] = useState(""),
-    [recipientId, setRecipientId] = useState(""),
-    [verified, setVerified] = useState(false),
+    [recipientUsername, setRecipientUsername] = useState(""),
     [confirmDelete, setConfirmDelete] = useState(false),
     [expectedHash, setExpectedHash] = useState("");
   const effectiveScope = params.get("scope") === "all" ? "all" : scope;
@@ -65,18 +68,38 @@ export default function Files({ scope = "mine" }: { scope?: string }) {
     queryKey: ["files", effectiveScope],
     queryFn: () => api("/files?scope=" + effectiveScope),
   });
-  const people = useQuery<{ users: User[] }>({
-    queryKey: ["users"],
-    queryFn: () => api("/users"),
+  const normalizedRecipientUsername = recipientUsername.trim().toLowerCase();
+  const recipientUsernameValid =
+    /^[a-z0-9_.-]{3,40}$/.test(normalizedRecipientUsername);
+  const [lookupUsername, setLookupUsername] = useState("");
+  useEffect(() => {
+    const timer = window.setTimeout(
+      () => setLookupUsername(normalizedRecipientUsername),
+      300,
+    );
+    return () => window.clearTimeout(timer);
+  }, [normalizedRecipientUsername]);
+  const recipientLookupReady =
+    recipientUsernameValid &&
+    normalizedRecipientUsername === lookupUsername;
+  const recipientLookup = useQuery<{ recipient: RecipientUser }>({
+    queryKey: ["recipient-lookup", lookupUsername],
+    queryFn: () =>
+      api(
+        `/users/${encodeURIComponent(lookupUsername)}/recipient`,
+      ),
+    enabled: tab === "share" && !!selected && recipientLookupReady,
+    retry: false,
   });
   const activity = useQuery<{ logs: Log[] }>({
     queryKey: ["file-activity", selected?.id],
     queryFn: () => api("/files/" + selected!.id + "/activity"),
     enabled: !!selected && tab === "activity",
   });
-  const recipient = people.data?.users.find(
-    (u) => String(u.id) === recipientId,
-  );
+  const recipient =
+    recipientLookupReady && !recipientLookup.isError
+      ? recipientLookup.data?.recipient
+      : undefined;
   useEffect(() => {
     const f = query.data?.files.find((f) => f.id === params.get("file"));
     if (f) setSelected(f);
@@ -90,6 +113,7 @@ export default function Files({ scope = "mine" }: { scope?: string }) {
     setError("");
     setConfirmDelete(false);
     setExpectedHash("");
+    setRecipientUsername("");
   }
   function close() {
     setSelected(null);
@@ -110,7 +134,7 @@ export default function Files({ scope = "mine" }: { scope?: string }) {
         notify("Đã xóa bản mã khỏi kho.");
         close();
       } else if (kind === "download") {
-        const p = await api<VaultPackage>(
+        const p = await api<VaultPackageDownload>(
           "/files/" + selected.id + "/download",
         );
         saveJSON(p, selected.original_filename + ".svault");
@@ -122,7 +146,7 @@ export default function Files({ scope = "mine" }: { scope?: string }) {
           );
         setProgress(0);
         setDecrypted(null);
-        const p = await api<VaultPackage>(
+        const p = await api<VaultPackageDownload>(
           "/files/" + selected.id + "/download",
         );
         let result;
@@ -155,16 +179,19 @@ export default function Files({ scope = "mine" }: { scope?: string }) {
           "Đã xác minh thẻ GCM và giá trị băm. Tệp được khôi phục tại máy khách.",
         );
       } else if (kind === "share") {
-        if (!localKey || !recipient?.key || !verified)
-          throw new Error(
-            "Cần mở đúng khóa bí mật và xác minh dấu vân tay khóa người nhận trước khi chia sẻ.",
-          );
-        const p = await api<VaultPackage>(
+        if (!localKey)
+          throw new Error("Hãy mở đúng khóa bí mật trước khi chia sẻ.");
+        const { recipient: currentRecipient } = await api<{
+          recipient: RecipientUser;
+        }>(
+          `/users/${encodeURIComponent(normalizedRecipientUsername)}/recipient`,
+        );
+        const p = await api<VaultPackageDownload>(
           "/files/" + selected.id + "/download",
         );
         const raw = await unwrapSession(p, localKey);
         try {
-          const grant = await wrapFor(raw, recipient.key);
+          const grant = await wrapFor(raw, currentRecipient.key);
           await send("/files/" + selected.id + "/share", {
             wrapped_keys: [grant],
           });
@@ -173,7 +200,7 @@ export default function Files({ scope = "mine" }: { scope?: string }) {
         }
         notify("Đã bọc lại khóa phiên tại client và chia sẻ tệp.");
         setTab("details");
-        setVerified(false);
+        setRecipientUsername("");
       }
       await qc.invalidateQueries();
     } catch (e) {
@@ -694,38 +721,63 @@ export default function Files({ scope = "mine" }: { scope?: string }) {
               <h3>Chia sẻ mà không gửi khóa phiên dạng rõ</h3>
               <p className="muted">
                 Máy khách mở bọc khóa AES bằng khóa bí mật của bạn, sau đó bọc
-                lại khóa AES cho người nhận đã được xác minh.
+                lại khóa AES cho khóa công khai được máy chủ tra cứu theo username.
               </p>
               <label>
-                Người nhận mới
-                <select
-                  aria-label="Người nhận mới"
-                  value={recipientId}
-                  onChange={(e) => {
-                    setRecipientId(e.target.value);
-                    setVerified(false);
-                  }}
-                >
-                  <option value="">Chọn người nhận</option>
-                  {people.data?.users
-                    .filter((u) => u.key && u.id !== user?.id)
-                    .map((u) => (
-                      <option value={u.id} key={u.id}>
-                        {u.full_name} · {u.email}
-                      </option>
-                    ))}
-                </select>
-              </label>
-              {recipient?.key && (
-                <Fingerprint
-                  key={recipient.key.id}
-                  recipient={recipient.key}
-                  onVerified={setVerified}
+                Username người nhận mới
+                <input
+                  type="text"
+                  aria-label="Username người nhận mới"
+                  autoComplete="off"
+                  spellCheck={false}
+                  placeholder="Ví dụ: bob"
+                  value={recipientUsername}
+                  disabled={busy}
+                  onChange={(event) =>
+                    setRecipientUsername(event.target.value)
+                  }
                 />
+              </label>
+              {!recipientUsernameValid && recipientUsername.trim() && (
+                <small className="muted">
+                  Username phải gồm 3–40 ký tự: chữ thường, số, dấu chấm, gạch
+                  dưới hoặc gạch nối.
+                </small>
+              )}
+              {recipientUsernameValid &&
+                (!recipientLookupReady || recipientLookup.isFetching) && (
+                  <p role="status" className="muted">
+                    Đang tra cứu tài khoản trên máy chủ…
+                  </p>
+                )}
+              {recipientLookupReady && recipientLookup.isError && (
+                <p className="form-error" role="alert">
+                  {recipientLookup.error.message}
+                </p>
+              )}
+              {recipient && !recipientLookup.isFetching && (
+                recipient.id === user?.id ? (
+                  <p className="form-error" role="alert">
+                    Không thể chia sẻ tệp cho chính tài khoản đang đăng nhập.
+                  </p>
+                ) : (
+                  <p className="recipient-found" role="status">
+                    <ShieldCheck size={16} />
+                    Tìm thấy {recipient.full_name} (@{recipient.username}) có
+                    khóa công khai đang hoạt động.
+                  </p>
+                )
               )}
               <button
                 className="btn btn-primary full-width"
-                disabled={busy || !verified || !localKey}
+                disabled={
+                  busy ||
+                  !recipient ||
+                  recipient.id === user?.id ||
+                  recipientLookup.isFetching ||
+                  !recipientLookupReady ||
+                  !localKey
+                }
                 onClick={() => action("share")}
               >
                 {busy ? (

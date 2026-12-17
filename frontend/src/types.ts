@@ -4,7 +4,9 @@ export interface User {
   full_name: string;
   email: string;
   role: string;
-  key?: PublicKey | null;
+}
+export interface RecipientUser extends User {
+  key: PublicKey;
 }
 export interface PublicKey {
   id: number;
@@ -37,6 +39,19 @@ export interface VaultPackage {
   created_at?: string;
   encryption_time_ms?: number;
 }
+export type DecryptableGrant = Pick<Grant, "wrapped_key"> & Partial<Grant>;
+export type VaultDecryptPackage = Omit<
+  VaultPackage,
+  "wrapped_keys" | "encrypted_size" | "created_at" | "encryption_time_ms"
+> & {
+  wrapped_keys: DecryptableGrant[];
+};
+export type VaultPackageDownload = Omit<
+  VaultPackage,
+  "wrapped_keys" | "encrypted_size" | "created_at" | "encryption_time_ms"
+> & {
+  wrapped_keys: Pick<Grant, "wrapped_key">[];
+};
 export interface VaultFile {
   id: string;
   owner_id: number;

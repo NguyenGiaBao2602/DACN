@@ -1,5 +1,5 @@
 import { number } from "../lib/presentation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -17,7 +17,6 @@ import {
 import { api, uploadPackage } from "../services/api";
 import { encryptFile, unb64 } from "../crypto/vault";
 import { useVault } from "../contexts/VaultContext";
-import { Fingerprint } from "../components/Fingerprint";
 import {
   PageTitle,
   Panel,
@@ -25,17 +24,15 @@ import {
   bytes,
   SecurityNote,
   Badge,
-  ErrorState,
 } from "../components/UI";
-import type { User, VaultPackage } from "../types";
+import type { PublicKey, RecipientUser, VaultPackage } from "../types";
 export default function Upload() {
   const { user, localKey, notify } = useVault(),
     qc = useQueryClient(),
     input = useRef<HTMLInputElement>(null),
     abort = useRef<AbortController | null>(null),
     [file, setFile] = useState<File | null>(null),
-    [recipientId, setRecipientId] = useState(""),
-    [verified, setVerified] = useState(false),
+    [recipientUsername, setRecipientUsername] = useState(""),
     [drag, setDrag] = useState(false),
     [stage, setStage] = useState(0),
     [uploadPercent, setUploadPercent] = useState(0),
@@ -45,12 +42,31 @@ export default function Upload() {
       package: VaultPackage;
       uploadMs: number;
     } | null>(null);
-  const users = useQuery<{ users: User[] }>({
-    queryKey: ["users"],
-    queryFn: () => api("/users"),
+  const username = recipientUsername.trim().toLowerCase();
+  const usernameValid = /^[a-z0-9_.-]{3,40}$/.test(username);
+  const [lookupUsername, setLookupUsername] = useState("");
+  useEffect(() => {
+    const timer = window.setTimeout(() => setLookupUsername(username), 300);
+    return () => window.clearTimeout(timer);
+  }, [username]);
+  const lookupReady = usernameValid && lookupUsername === username;
+  const recipientLookup = useQuery<{ recipient: RecipientUser }>({
+    queryKey: ["recipient-lookup", lookupUsername],
+    queryFn: () =>
+      api(`/users/${encodeURIComponent(lookupUsername)}/recipient`),
+    enabled: lookupReady,
+    retry: false,
   });
-  const recipient = users.data?.users.find((u) => String(u.id) === recipientId),
-    own = users.data?.users.find((u) => u.id === user?.id)?.key;
+  const recipient =
+    lookupReady && !recipientLookup.isError
+      ? recipientLookup.data?.recipient
+      : undefined;
+  const ownKeys = useQuery<{ keys: PublicKey[] }>({
+    queryKey: ["keys", "me"],
+    queryFn: () => api("/keys/me"),
+    enabled: !!user,
+  });
+  const own = ownKeys.data?.keys.find((key) => key.status === "active");
   const keepCopy =
     !!own && !!localKey && own.fingerprint_sha256 === localKey.fingerprint;
   function select(f?: File) {
@@ -65,15 +81,18 @@ export default function Upload() {
     setStage(0);
   }
   async function submit() {
-    if (!file || !recipient?.key || !verified) return;
+    if (!file || !recipient?.key || recipientLookup.isFetching) return;
     setBusy(true);
     setError("");
     setResult(null);
     setStage(0);
     abort.current = new AbortController();
     try {
-      const keys = [recipient.key];
-      if (keepCopy && own && own.id !== recipient.key.id) keys.push(own);
+      const { recipient: currentRecipient } = await api<{
+        recipient: RecipientUser;
+      }>(`/users/${encodeURIComponent(username)}/recipient`);
+      const keys = [currentRecipient.key];
+      if (keepCopy && own && own.id !== currentRecipient.key.id) keys.push(own);
       const p = await encryptFile(file, keys, setStage, abort.current.signal);
       if (abort.current.signal.aborted) throw new Error("Đã hủy.");
       const { ciphertext, ...metadata } = p,
@@ -184,51 +203,53 @@ export default function Upload() {
           </Panel>
           <Panel
             className="mt"
-            title="Chọn người được phép giải mã"
-            subtitle="Người nhận cần có khóa công khai đã đăng ký với hệ thống"
+            title="Chọn người nhận"
+            subtitle="Backend tra cứu username và khóa công khai đang hoạt động"
           >
-            {users.isError ? (
-              <ErrorState error={users.error} retry={users.refetch} />
-            ) : (
-              <label>
-                Người nhận
-                <select
-                  aria-label="Người nhận"
-                  value={recipientId}
-                  disabled={busy || users.isPending}
-                  onChange={(e) => {
-                    setRecipientId(e.target.value);
-                    setVerified(false);
-                  }}
-                >
-                  <option value="">
-                    {users.isPending
-                      ? "Đang tải danh sách người nhận…"
-                      : "Chọn người nhận"}
-                  </option>
-                  {users.data?.users
-                    .filter((u) => u.key)
-                    .map((u) => (
-                      <option key={u.id} value={u.id}>
-                        {u.full_name} — {u.email}
-                      </option>
-                    ))}
-                </select>
-              </label>
-            )}
-            {recipient?.key && (
-              <Fingerprint
-                key={recipient.key.id}
-                recipient={recipient.key}
-                onVerified={setVerified}
+            <label>
+              Username người nhận
+              <input
+                type="text"
+                value={recipientUsername}
+                autoComplete="off"
+                spellCheck={false}
+                placeholder="Ví dụ: bob"
+                disabled={busy}
+                onChange={(event) => setRecipientUsername(event.target.value)}
               />
+            </label>
+            {!usernameValid && recipientUsername.trim() && (
+              <small className="muted">
+                Username phải gồm 3–40 ký tự: chữ thường, số, dấu chấm, gạch
+                dưới hoặc gạch nối.
+              </small>
+            )}
+            {            usernameValid &&
+            (!lookupReady || recipientLookup.isFetching) && (
+              <p role="status" className="muted">
+                Đang tra cứu tài khoản trên máy chủ…
+              </p>
+            )}
+            {lookupReady && recipientLookup.isError && (
+              <p className="form-error" role="alert">
+                {recipientLookup.error.message}
+              </p>
+            )}
+            {recipient && !recipientLookup.isFetching && (
+              <div className="recipient-found" role="status">
+                <ShieldCheck size={16} />
+                Tìm thấy {recipient.full_name} (@{recipient.username}) có khóa
+                công khai đang hoạt động.
+              </div>
             )}
             <SecurityNote>
               {keepCopy ? (
                 "Khóa đang mở của bạn khớp khóa công khai hiện hành. Hệ thống sẽ bọc thêm một bản khóa phiên cho bạn để bạn cũng có thể giải mã tệp này."
               ) : (
                 <>
-                  Mở khóa bí mật tương ứng với khóa đã đăng ký của bạn tại{" "}
+                  Máy chủ đối chiếu username với khóa đang hoạt động. Cách này
+                  tin cậy máy chủ phân phối đúng khóa; không xác minh khóa qua
+                  kênh độc lập. Mở khóa bí mật của bạn tại{" "}
                   <Link to="/app/keys">Quản lý khóa</Link> nếu muốn giữ quyền tự
                   giải mã. Người nhận giải mã bằng khóa bí mật của họ.
                 </>
@@ -303,7 +324,13 @@ export default function Upload() {
             <button
               className="btn btn-primary full-width"
               onClick={submit}
-              disabled={busy || !file || !verified || !recipient?.key}
+              disabled={
+                busy ||
+                !file ||
+                !recipient?.key ||
+                recipientLookup.isFetching ||
+                !lookupReady
+              }
             >
               {busy ? (
                 <LoaderCircle size={17} className="spin" />
@@ -322,7 +349,7 @@ export default function Upload() {
               </button>
             )}
             <p className="upload-help">
-              Phải xác minh dấu vân tay khóa người nhận trước khi gửi tệp.
+              Nhập username hợp lệ; máy chủ sẽ tra cứu khóa đang hoạt động trước khi mã hóa.
             </p>
           </Panel>
           <div className="privacy-card">

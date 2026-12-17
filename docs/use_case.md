@@ -26,7 +26,7 @@ flowchart LR
         end
 
         subgraph files["Bảo vệ và quản lý tệp"]
-            verifyRecipient(["Xác minh người nhận bằng QR<br/>hoặc fingerprint"])
+            verifyRecipient(["Backend tra cứu username<br/>và khóa đang hoạt động"])
             encryptUpload(["Mã hóa và tải tệp lên"])
             browse(["Tìm kiếm / xem danh sách tệp"])
             package(["Tải gói .svault"])
@@ -85,7 +85,9 @@ flowchart LR
 ## Luồng chính
 
 1. Người dùng đăng ký/đăng nhập, tạo khóa RSA và đặt PIN để bảo vệ khóa bí mật.
-2. Khi gửi, người dùng chọn tệp và xác minh khóa người nhận bằng QR hoặc fingerprint; trình duyệt mã hóa tệp trước khi tải bản mã lên máy chủ.
+2. Khi gửi, người dùng nhập username; backend tra cứu tài khoản và khóa đang hoạt động. Trình duyệt mã hóa tệp trước khi tải bản mã lên máy chủ.
 3. Người nhận tải gói hoặc giải mã tại thiết bị sau khi mở đúng khóa bằng PIN.
-4. Chia sẻ lại yêu cầu xác minh người nhận và bọc lại khóa phiên tại client. Chủ sở hữu có thể thu hồi quyền truy cập hoặc xóa tệp.
+4. Chia sẻ lại dùng username để backend tra cứu người nhận; client bọc lại khóa phiên. Chủ sở hữu có thể thu hồi quyền truy cập hoặc xóa tệp.
 5. Người dùng xem hoạt động và thống kê của mình; quản trị viên xem audit toàn hệ thống và quản lý benchmark, nhưng không có quyền giải mã thay người dùng.
+
+**Giới hạn tin cậy:** tra cứu username xác nhận tài khoản và khóa đang hoạt động theo dữ liệu backend; không xác minh khóa qua kênh độc lập. Người dùng tin cậy backend phân phối đúng khóa.

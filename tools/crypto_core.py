@@ -89,8 +89,18 @@ def encrypt(data, name, mime, recipients, file_id=None):
 def decrypt(package, private):
     if package['package_version'] != 1 or package['algorithm'] != ALGORITHM or package['aad'] != aad(package):
         raise ValueError('Invalid protocol/AAD.')
-    grant = next(g for g in package['wrapped_keys'] if g['fingerprint'] == fingerprint(private))
-    aes = private.decrypt(decode(grant['wrapped_key']), OAEP)
+    aes = None
+    private_fingerprint = fingerprint(private)
+    for grant in package['wrapped_keys']:
+        if grant.get('fingerprint') and grant['fingerprint'] != private_fingerprint:
+            continue
+        try:
+            aes = private.decrypt(decode(grant['wrapped_key']), OAEP)
+            break
+        except ValueError:
+            continue
+    if aes is None:
+        raise ValueError('No wrapped key matches the private key.')
     body = AESGCM(aes).decrypt(decode(package['nonce']), decode(package['ciphertext']) + decode(package['authentication_tag']), package['aad'].encode())
     length = struct.unpack('>I', body[:4])[0]
     if length > 4096 or len(body) < length + 4:

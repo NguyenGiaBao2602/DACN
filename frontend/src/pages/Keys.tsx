@@ -102,12 +102,6 @@ export default function Keys() {
     setHasRecovery(true);
     return result.recoveryCode;
   }
-  const pins = JSON.parse(
-    localStorage.getItem("vault-public-pins-" + user?.id) || "{}",
-  ) as Record<
-    string,
-    { fingerprint: string; version: number; verified_at: string }
-  >;
   function downloadQr() {
     if (!qrKey || !qrCanvas.current) {
       notify("Mã QR chưa sẵn sàng để tải.", true);
@@ -327,7 +321,7 @@ export default function Keys() {
                           onClick={() => setQrKey(k)}
                         >
                           <QrCode size={13} />
-                          Hiển thị QR
+                          Hiển thị QR khóa công khai
                         </button>
                       ) : (
                         <small className="qr-unavailable">
@@ -404,10 +398,11 @@ export default function Keys() {
               </div>
               <div>
                 <ShieldCheck />
-                <h4>Xác minh lại khi khóa thay đổi</h4>
+                <h4>Khóa hoạt động được tra cứu theo username</h4>
                 <p>
-                  Khi người nhận thay khóa công khai, cần đối chiếu lại dấu vân
-                  tay khóa qua kênh độc lập.
+                  Backend phân phối khóa công khai đang hoạt động đã gắn với
+                  tài khoản. Luồng này tin cậy dữ liệu máy chủ, không xác minh
+                  fingerprint qua kênh độc lập.
                 </p>
               </div>
             </div>
@@ -419,31 +414,6 @@ export default function Keys() {
           </SecurityNote>
         </div>
       </div>
-      <Panel
-        className="mt"
-        title="Khóa công khai đã được xác minh độc lập"
-        subtitle="Các dấu vân tay khóa đã đối chiếu trên thiết bị này; khóa bí mật không lưu tại đây"
-      >
-        {Object.entries(pins).length ? (
-          <div className="pin-list">
-            {Object.entries(pins).map(([id, p]) => (
-              <div key={id}>
-                <ShieldCheck size={18} />
-                <span>
-                  Người dùng #{id} · v{p.version}
-                  <small>{date(p.verified_at)}</small>
-                </span>
-                <code>{p.fingerprint}</code>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <Empty
-            title="Chưa xác minh dấu vân tay khóa nào"
-            text="Xác minh người nhận khi tải lên hoặc chia sẻ tệp. Thiết bị chỉ lưu dấu vân tay khóa công khai."
-          />
-        )}
-      </Panel>
       {mode && (
         <Modal
           title={
@@ -585,12 +555,12 @@ export default function Keys() {
       )}
       {qrKey && (
         <Modal
-          title={`QR xác minh khóa v${qrKey.key_version}`}
+          title={`QR khóa công khai v${qrKey.key_version}`}
           onClose={() => setQrKey(null)}
         >
           <p>
-            Cho người gửi quét mã này từ thiết bị của bạn. Mã chỉ chứa dấu vân
-            tay và định danh khóa công khai, không chứa khóa bí mật hoặc PIN.
+            Mã chỉ chứa dấu vân tay và định danh khóa công khai, không chứa
+            khóa bí mật hoặc PIN. Gửi tệp bằng username không yêu cầu quét QR.
           </p>
           <div className="fingerprint-qr-display">
             <QRCodeCanvas

@@ -226,16 +226,9 @@ h2 {
 .btn-small {
   font-size: 10px;
 }
-.fingerprint-heading > span {
-  font-size: 9px;
-}
 .fingerprint-box p {
   font-size: 11px;
   line-height: 1.9;
-}
-.fingerprint-box .checkbox-label {
-  font-size: 11px;
-  line-height: 1.8;
 }
 .fingerprint-value {
   letter-spacing: 0.2px;
